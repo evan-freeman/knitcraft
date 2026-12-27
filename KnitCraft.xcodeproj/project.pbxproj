@@ -1,0 +1,585 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		BDC1EB63A122FB9DE74C4D50 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0B60E7ED91ED51F5B105D28A /* Assets.xcassets */; };
+		9A2F257265FE5F41B6B619EB /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1516E7670DBD721FC88872D /* ContentView.swift */; };
+		68E9A06B5A52B7B80C093E13 /* SeedCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F117B027F74DE6C49C881507 /* SeedCatalog.swift */; };
+		CA50D0E28500D127FBC38E82 /* SeedGuides.swift in Sources */ = {isa = PBXBuildFile; fileRef = 348C66DFEF747A73A8009CCE /* SeedGuides.swift */; };
+		8741916BE1909C0126A3CFF3 /* SeedProjects.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5432F64A4F5F3C6B9F4894B /* SeedProjects.swift */; };
+		DCDD8B66AC2B82B16711D3DA /* KnitCraftApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14A69A49650972A3EF97E9A7 /* KnitCraftApp.swift */; };
+		B07180B6E5458E80AD6A8F3B /* AppSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FBFECC4E4FCCCE1B8C8D330 /* AppSnapshot.swift */; };
+		5D3D960833B65072A30E337B /* CatalogProduct.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC56B4944CE49EDD23152AAD /* CatalogProduct.swift */; };
+		EE2FD96DF1C75227FA139F77 /* KnittingGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80124551E6B0F37B2E68B92B /* KnittingGuide.swift */; };
+		CC63C6382FFE1F3DB3A100C8 /* KnittingProject.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F7AEA51DD09B51DAD1D2B75 /* KnittingProject.swift */; };
+		CFD4E1269C6BBB05B520F08E /* StashAndShopping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C3C057269346F17F8654324 /* StashAndShopping.swift */; };
+		E2D8B08BF774B78ABF0BCE16 /* KnittingCalculators.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32B34BA02D293F0933299638 /* KnittingCalculators.swift */; };
+		D9A78D495F3D81F1A0A3A007 /* PersistenceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E08550993B808281B4C81EE5 /* PersistenceService.swift */; };
+		1CCBBE7959A5185FCC07AB20 /* KnitCraftStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87D26B3348ABB054B1E561F7 /* KnitCraftStore.swift */; };
+		300B04F6977843D9016D4805 /* StitchArtworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 112C7749649B8203B406EF2E /* StitchArtworkView.swift */; };
+		342C5A61BB108C4BCE5C3126 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = C48D9E77AF7F1011D199B32C /* Theme.swift */; };
+		840C7B172FE90CB821A3782C /* AddCatalogProductView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E880590340C3947AD1F04A4F /* AddCatalogProductView.swift */; };
+		028CD92B73DEAB6900D9BEFD /* CatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5D6D9B93CC814A70E269788 /* CatalogView.swift */; };
+		DE96CE3831FB5C3809A70B0C /* ProductDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DC9BF08304CE617053500EA /* ProductDetailView.swift */; };
+		B2DBA36792A4F5D3D76CB7AB /* GuideDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23E460FAC24A810C016BDA7C /* GuideDetailView.swift */; };
+		16919CFA127942A6091A0A31 /* GuidesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB6BCD3B6F4AD7289950BF05 /* GuidesView.swift */; };
+		E5648FD6708219491C94E5C8 /* StitchPatternDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06389614E7B345226C4BB366 /* StitchPatternDetailView.swift */; };
+		CDA7B963AE1AE32FB458DB45 /* AddEditProjectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B55824C9EE9EB90763D1CBC9 /* AddEditProjectView.swift */; };
+		55E261C3BF5FE3D8122A1A73 /* FocusCounterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B9C846030BACFE1E848628D /* FocusCounterView.swift */; };
+		6C8E433196BE414ECE30F0F9 /* ProjectDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BEEF666CE3AD1C17EEEE9CA /* ProjectDetailView.swift */; };
+		B7B9C2FB323303661A2DB3BA /* ProjectsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F995071B73D5CF1EAD66DAA /* ProjectsView.swift */; };
+		BF7A9560A5A86D9E760C67E3 /* AddNeedleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49501F6B32D28578B7392AAE /* AddNeedleView.swift */; };
+		1141A9A053A579C78A538088 /* AddShoppingItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D5C32FD07011ECD8EC86C0E /* AddShoppingItemView.swift */; };
+		267A7E0BEE8712518CC162C3 /* AddStashYarnView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 677BE62996135F02C59684A1 /* AddStashYarnView.swift */; };
+		3BC0E140E74A3C22FD7AE1CA /* StashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06857B386AD005621F66FB9C /* StashView.swift */; };
+		5B4D8EA1777E1C5E2476921F /* ToolsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEC7A00A9C1C0362BC5B4E62 /* ToolsView.swift */; };
+		09DDF6A192B21A50FBBE197C /* KnitCraftStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B1A77139BC106A5F65B802C /* KnitCraftStoreTests.swift */; };
+		9EA195FA9333F6CE8698900C /* KnittingCalculatorsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C19D13B3C6736150478E3910 /* KnittingCalculatorsTests.swift */; };
+		A64E845756FBF74791E3B48C /* SeedDataIntegrityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AE80E3C67C9A6F9F166D1AD /* SeedDataIntegrityTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		F993598CE39B89C02181468A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 18137EC989562F6F64D76B34 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 027DC150659EE662ABEA20D0;
+			remoteInfo = KnitCraft;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		F7411CE74C6C3E30C0593325 /* KnitCraft.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KnitCraft.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3DC2F4452623948C90E5E163 /* KnitCraftTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KnitCraftTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		0B60E7ED91ED51F5B105D28A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D1516E7670DBD721FC88872D /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		F117B027F74DE6C49C881507 /* SeedCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeedCatalog.swift; sourceTree = "<group>"; };
+		348C66DFEF747A73A8009CCE /* SeedGuides.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeedGuides.swift; sourceTree = "<group>"; };
+		F5432F64A4F5F3C6B9F4894B /* SeedProjects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeedProjects.swift; sourceTree = "<group>"; };
+		14A69A49650972A3EF97E9A7 /* KnitCraftApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnitCraftApp.swift; sourceTree = "<group>"; };
+		4FBFECC4E4FCCCE1B8C8D330 /* AppSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSnapshot.swift; sourceTree = "<group>"; };
+		DC56B4944CE49EDD23152AAD /* CatalogProduct.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogProduct.swift; sourceTree = "<group>"; };
+		80124551E6B0F37B2E68B92B /* KnittingGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnittingGuide.swift; sourceTree = "<group>"; };
+		9F7AEA51DD09B51DAD1D2B75 /* KnittingProject.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnittingProject.swift; sourceTree = "<group>"; };
+		5C3C057269346F17F8654324 /* StashAndShopping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StashAndShopping.swift; sourceTree = "<group>"; };
+		32B34BA02D293F0933299638 /* KnittingCalculators.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnittingCalculators.swift; sourceTree = "<group>"; };
+		E08550993B808281B4C81EE5 /* PersistenceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistenceService.swift; sourceTree = "<group>"; };
+		87D26B3348ABB054B1E561F7 /* KnitCraftStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnitCraftStore.swift; sourceTree = "<group>"; };
+		112C7749649B8203B406EF2E /* StitchArtworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StitchArtworkView.swift; sourceTree = "<group>"; };
+		C48D9E77AF7F1011D199B32C /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		E880590340C3947AD1F04A4F /* AddCatalogProductView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddCatalogProductView.swift; sourceTree = "<group>"; };
+		C5D6D9B93CC814A70E269788 /* CatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogView.swift; sourceTree = "<group>"; };
+		4DC9BF08304CE617053500EA /* ProductDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductDetailView.swift; sourceTree = "<group>"; };
+		23E460FAC24A810C016BDA7C /* GuideDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideDetailView.swift; sourceTree = "<group>"; };
+		BB6BCD3B6F4AD7289950BF05 /* GuidesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuidesView.swift; sourceTree = "<group>"; };
+		06389614E7B345226C4BB366 /* StitchPatternDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StitchPatternDetailView.swift; sourceTree = "<group>"; };
+		B55824C9EE9EB90763D1CBC9 /* AddEditProjectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddEditProjectView.swift; sourceTree = "<group>"; };
+		0B9C846030BACFE1E848628D /* FocusCounterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusCounterView.swift; sourceTree = "<group>"; };
+		3BEEF666CE3AD1C17EEEE9CA /* ProjectDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectDetailView.swift; sourceTree = "<group>"; };
+		7F995071B73D5CF1EAD66DAA /* ProjectsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectsView.swift; sourceTree = "<group>"; };
+		49501F6B32D28578B7392AAE /* AddNeedleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddNeedleView.swift; sourceTree = "<group>"; };
+		4D5C32FD07011ECD8EC86C0E /* AddShoppingItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddShoppingItemView.swift; sourceTree = "<group>"; };
+		677BE62996135F02C59684A1 /* AddStashYarnView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddStashYarnView.swift; sourceTree = "<group>"; };
+		06857B386AD005621F66FB9C /* StashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StashView.swift; sourceTree = "<group>"; };
+		CEC7A00A9C1C0362BC5B4E62 /* ToolsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolsView.swift; sourceTree = "<group>"; };
+		6B1A77139BC106A5F65B802C /* KnitCraftStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnitCraftStoreTests.swift; sourceTree = "<group>"; };
+		C19D13B3C6736150478E3910 /* KnittingCalculatorsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnittingCalculatorsTests.swift; sourceTree = "<group>"; };
+		3AE80E3C67C9A6F9F166D1AD /* SeedDataIntegrityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeedDataIntegrityTests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		42C493FB7599F17010025D6C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4CF7E0B523FB78A898CADE9E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		CDD46CFA0AA721572F8C4D0B = {
+			isa = PBXGroup;
+			children = (
+				1B9F363D572D3ED2C3C1FBB6 /* KnitCraft */,
+				68F2A66DC8F1CDFDFFD50247 /* KnitCraftTests */,
+				C6A847F57229E04473C55D92 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C6A847F57229E04473C55D92 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F7411CE74C6C3E30C0593325 /* KnitCraft.app */,
+				3DC2F4452623948C90E5E163 /* KnitCraftTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		1B9F363D572D3ED2C3C1FBB6 /* KnitCraft */ = {
+			isa = PBXGroup;
+			children = (
+				0B60E7ED91ED51F5B105D28A /* Assets.xcassets */,
+				D1516E7670DBD721FC88872D /* ContentView.swift */,
+				6819BE8AE6AB319F71EB9050 /* Data */,
+				14A69A49650972A3EF97E9A7 /* KnitCraftApp.swift */,
+				BBEA3CA6455143D658AABC95 /* Models */,
+				85571C87C14829AB130086CA /* Services */,
+				2C7F21A9945EAEC57338086E /* Store */,
+				742782F3049179BCDB717001 /* Theme */,
+				BD500F14BA4A00DAADEFF802 /* Views */,
+			);
+			path = KnitCraft;
+			sourceTree = "<group>";
+		};
+		6819BE8AE6AB319F71EB9050 /* Data */ = {
+			isa = PBXGroup;
+			children = (
+				F117B027F74DE6C49C881507 /* SeedCatalog.swift */,
+				348C66DFEF747A73A8009CCE /* SeedGuides.swift */,
+				F5432F64A4F5F3C6B9F4894B /* SeedProjects.swift */,
+			);
+			path = Data;
+			sourceTree = "<group>";
+		};
+		BBEA3CA6455143D658AABC95 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				4FBFECC4E4FCCCE1B8C8D330 /* AppSnapshot.swift */,
+				DC56B4944CE49EDD23152AAD /* CatalogProduct.swift */,
+				80124551E6B0F37B2E68B92B /* KnittingGuide.swift */,
+				9F7AEA51DD09B51DAD1D2B75 /* KnittingProject.swift */,
+				5C3C057269346F17F8654324 /* StashAndShopping.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		85571C87C14829AB130086CA /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				32B34BA02D293F0933299638 /* KnittingCalculators.swift */,
+				E08550993B808281B4C81EE5 /* PersistenceService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		2C7F21A9945EAEC57338086E /* Store */ = {
+			isa = PBXGroup;
+			children = (
+				87D26B3348ABB054B1E561F7 /* KnitCraftStore.swift */,
+			);
+			path = Store;
+			sourceTree = "<group>";
+		};
+		742782F3049179BCDB717001 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				112C7749649B8203B406EF2E /* StitchArtworkView.swift */,
+				C48D9E77AF7F1011D199B32C /* Theme.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		BD500F14BA4A00DAADEFF802 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				B18AA30256B690656429005E /* Catalog */,
+				2328971923A5234DDDA3A1A8 /* Guides */,
+				6DB23B237D8D7CFA03938DCE /* Projects */,
+				335F5EB66C0DA12C6A2C6596 /* Stash */,
+				02343FF3B640EDC28B37A6AD /* Tools */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		B18AA30256B690656429005E /* Catalog */ = {
+			isa = PBXGroup;
+			children = (
+				E880590340C3947AD1F04A4F /* AddCatalogProductView.swift */,
+				C5D6D9B93CC814A70E269788 /* CatalogView.swift */,
+				4DC9BF08304CE617053500EA /* ProductDetailView.swift */,
+			);
+			path = Catalog;
+			sourceTree = "<group>";
+		};
+		2328971923A5234DDDA3A1A8 /* Guides */ = {
+			isa = PBXGroup;
+			children = (
+				23E460FAC24A810C016BDA7C /* GuideDetailView.swift */,
+				BB6BCD3B6F4AD7289950BF05 /* GuidesView.swift */,
+				06389614E7B345226C4BB366 /* StitchPatternDetailView.swift */,
+			);
+			path = Guides;
+			sourceTree = "<group>";
+		};
+		6DB23B237D8D7CFA03938DCE /* Projects */ = {
+			isa = PBXGroup;
+			children = (
+				B55824C9EE9EB90763D1CBC9 /* AddEditProjectView.swift */,
+				0B9C846030BACFE1E848628D /* FocusCounterView.swift */,
+				3BEEF666CE3AD1C17EEEE9CA /* ProjectDetailView.swift */,
+				7F995071B73D5CF1EAD66DAA /* ProjectsView.swift */,
+			);
+			path = Projects;
+			sourceTree = "<group>";
+		};
+		335F5EB66C0DA12C6A2C6596 /* Stash */ = {
+			isa = PBXGroup;
+			children = (
+				49501F6B32D28578B7392AAE /* AddNeedleView.swift */,
+				4D5C32FD07011ECD8EC86C0E /* AddShoppingItemView.swift */,
+				677BE62996135F02C59684A1 /* AddStashYarnView.swift */,
+				06857B386AD005621F66FB9C /* StashView.swift */,
+			);
+			path = Stash;
+			sourceTree = "<group>";
+		};
+		02343FF3B640EDC28B37A6AD /* Tools */ = {
+			isa = PBXGroup;
+			children = (
+				CEC7A00A9C1C0362BC5B4E62 /* ToolsView.swift */,
+			);
+			path = Tools;
+			sourceTree = "<group>";
+		};
+		68F2A66DC8F1CDFDFFD50247 /* KnitCraftTests */ = {
+			isa = PBXGroup;
+			children = (
+				6B1A77139BC106A5F65B802C /* KnitCraftStoreTests.swift */,
+				C19D13B3C6736150478E3910 /* KnittingCalculatorsTests.swift */,
+				3AE80E3C67C9A6F9F166D1AD /* SeedDataIntegrityTests.swift */,
+			);
+			path = KnitCraftTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		027DC150659EE662ABEA20D0 /* KnitCraft */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8B7B4C65EE7CF77A1814B259 /* Build configuration list for PBXNativeTarget "KnitCraft" */;
+			buildPhases = (
+				82CE6B7B92ADCF40AA768D0C /* Sources */,
+				42C493FB7599F17010025D6C /* Frameworks */,
+				14869E10FA113642B6A28E79 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = KnitCraft;
+			productName = KnitCraft;
+			productReference = F7411CE74C6C3E30C0593325 /* KnitCraft.app */;
+			productType = "com.apple.product-type.application";
+		};
+		AE285469462C640E6D7FAD2E /* KnitCraftTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FBEAA2F71659B2C75AC17F43 /* Build configuration list for PBXNativeTarget "KnitCraftTests" */;
+			buildPhases = (
+				576A8511430E281F16605361 /* Sources */,
+				4CF7E0B523FB78A898CADE9E /* Frameworks */,
+				A294A236CCABDF0C269ED751 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CD0FA6EB02F554F3E6F34E93 /* PBXTargetDependency */,
+			);
+			name = KnitCraftTests;
+			productName = KnitCraftTests;
+			productReference = 3DC2F4452623948C90E5E163 /* KnitCraftTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		18137EC989562F6F64D76B34 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					027DC150659EE662ABEA20D0 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					AE285469462C640E6D7FAD2E = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = 027DC150659EE662ABEA20D0;
+					};
+				};
+			};
+			buildConfigurationList = 13019F3A81611B168680410A /* Build configuration list for PBXProject "KnitCraft" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = CDD46CFA0AA721572F8C4D0B;
+			productRefGroup = C6A847F57229E04473C55D92 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				027DC150659EE662ABEA20D0 /* KnitCraft */,
+				AE285469462C640E6D7FAD2E /* KnitCraftTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		14869E10FA113642B6A28E79 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BDC1EB63A122FB9DE74C4D50 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A294A236CCABDF0C269ED751 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		82CE6B7B92ADCF40AA768D0C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9A2F257265FE5F41B6B619EB /* ContentView.swift in Sources */,
+				68E9A06B5A52B7B80C093E13 /* SeedCatalog.swift in Sources */,
+				CA50D0E28500D127FBC38E82 /* SeedGuides.swift in Sources */,
+				8741916BE1909C0126A3CFF3 /* SeedProjects.swift in Sources */,
+				DCDD8B66AC2B82B16711D3DA /* KnitCraftApp.swift in Sources */,
+				B07180B6E5458E80AD6A8F3B /* AppSnapshot.swift in Sources */,
+				5D3D960833B65072A30E337B /* CatalogProduct.swift in Sources */,
+				EE2FD96DF1C75227FA139F77 /* KnittingGuide.swift in Sources */,
+				CC63C6382FFE1F3DB3A100C8 /* KnittingProject.swift in Sources */,
+				CFD4E1269C6BBB05B520F08E /* StashAndShopping.swift in Sources */,
+				E2D8B08BF774B78ABF0BCE16 /* KnittingCalculators.swift in Sources */,
+				D9A78D495F3D81F1A0A3A007 /* PersistenceService.swift in Sources */,
+				1CCBBE7959A5185FCC07AB20 /* KnitCraftStore.swift in Sources */,
+				300B04F6977843D9016D4805 /* StitchArtworkView.swift in Sources */,
+				342C5A61BB108C4BCE5C3126 /* Theme.swift in Sources */,
+				840C7B172FE90CB821A3782C /* AddCatalogProductView.swift in Sources */,
+				028CD92B73DEAB6900D9BEFD /* CatalogView.swift in Sources */,
+				DE96CE3831FB5C3809A70B0C /* ProductDetailView.swift in Sources */,
+				B2DBA36792A4F5D3D76CB7AB /* GuideDetailView.swift in Sources */,
+				16919CFA127942A6091A0A31 /* GuidesView.swift in Sources */,
+				E5648FD6708219491C94E5C8 /* StitchPatternDetailView.swift in Sources */,
+				CDA7B963AE1AE32FB458DB45 /* AddEditProjectView.swift in Sources */,
+				55E261C3BF5FE3D8122A1A73 /* FocusCounterView.swift in Sources */,
+				6C8E433196BE414ECE30F0F9 /* ProjectDetailView.swift in Sources */,
+				B7B9C2FB323303661A2DB3BA /* ProjectsView.swift in Sources */,
+				BF7A9560A5A86D9E760C67E3 /* AddNeedleView.swift in Sources */,
+				1141A9A053A579C78A538088 /* AddShoppingItemView.swift in Sources */,
+				267A7E0BEE8712518CC162C3 /* AddStashYarnView.swift in Sources */,
+				3BC0E140E74A3C22FD7AE1CA /* StashView.swift in Sources */,
+				5B4D8EA1777E1C5E2476921F /* ToolsView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		576A8511430E281F16605361 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				09DDF6A192B21A50FBBE197C /* KnitCraftStoreTests.swift in Sources */,
+				9EA195FA9333F6CE8698900C /* KnittingCalculatorsTests.swift in Sources */,
+				A64E845756FBF74791E3B48C /* SeedDataIntegrityTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		CD0FA6EB02F554F3E6F34E93 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 027DC150659EE662ABEA20D0 /* KnitCraft */;
+			targetProxy = F993598CE39B89C02181468A /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		F9D98D09687B851956062035 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		6068476E72F4C354D8DC2419 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		7A62EE14596F721F0E2D3771 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.evanfreeman.KnitCraft;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		663AF02BB9322F97464CB313 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.evanfreeman.KnitCraft;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		E028B8CB34E0E85DD89B23E1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.evanfreeman.KnitCraftTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/KnitCraft.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/KnitCraft";
+			};
+			name = Debug;
+		};
+		D5630C4AE32D46DC5911CAA1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.evanfreeman.KnitCraftTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/KnitCraft.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/KnitCraft";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		13019F3A81611B168680410A /* Build configuration list for PBXProject "KnitCraft" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F9D98D09687B851956062035 /* Debug */,
+				6068476E72F4C354D8DC2419 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		8B7B4C65EE7CF77A1814B259 /* Build configuration list for PBXNativeTarget "KnitCraft" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7A62EE14596F721F0E2D3771 /* Debug */,
+				663AF02BB9322F97464CB313 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FBEAA2F71659B2C75AC17F43 /* Build configuration list for PBXNativeTarget "KnitCraftTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E028B8CB34E0E85DD89B23E1 /* Debug */,
+				D5630C4AE32D46DC5911CAA1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 18137EC989562F6F64D76B34 /* Project object */;
+}
