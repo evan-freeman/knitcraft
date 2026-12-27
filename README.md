@@ -2,6 +2,16 @@
 
 **KnitCraft** is a native iOS 17+ SwiftUI knitting companion app built around a warm yarn-studio aesthetic. It brings together a browsable catalog of yarns and tools, project workspaces with live row counters and checklists, interactive step-by-step knitting tutorials, personal stash & shopping management, and essential knitting calculators — all persisted locally on-device with zero third-party dependencies.
 
+> **Live Preview:** Try the interactive browser preview directly on **[GitHub Pages](https://evan-freeman.github.io/knitcraft/)** — no Xcode or iPhone required.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/projects.png" alt="KnitCraft Projects tab showing active projects, row counts, and progress bars" width="260"><br><sub><strong>Projects</strong></sub></td>
+    <td align="center"><img src="docs/screenshots/catalog.png" alt="KnitCraft Catalog tab showing curated yarns with color swatches and weights" width="260"><br><sub><strong>Catalog</strong></sub></td>
+    <td align="center"><img src="docs/screenshots/guides.png" alt="KnitCraft Guides tab showing beginner knitting tutorials and stitch previews" width="260"><br><sub><strong>Guides</strong></sub></td>
+  </tr>
+</table>
+
 ## Features
 
 - **Projects (`Projects` tab)**
@@ -81,15 +91,15 @@ project.yml
 
 ## Preview in Your Browser (Windows / Linux / Mac — No Xcode Needed)
 
-Want to click through KnitCraft on a PC right now? Open the self-contained offline preview ([`preview/index.html`](preview/index.html)) — it mirrors all 5 tabs, 24 catalog products, 6 projects, 8 step-by-step guides, stash/shopping workflows, calculators, procedural `<canvas>` stitch previews, Light/Dark mode, and an iPhone/Wide toggle with zero build tools or internet required.
+Try KnitCraft right now in the **[live browser preview on GitHub Pages](https://evan-freeman.github.io/knitcraft/)** — it mirrors all 5 tabs, 24 catalog products, 6 projects, 8 step-by-step guides, stash/shopping workflows, calculators, procedural `<canvas>` stitch previews, Light/Dark mode, and an iPhone/Wide toggle. Changes persist locally in your browser's `localStorage` (use **Tools → Restore Starter Demo Data** anytime).
+
+To run the same self-contained preview offline ([`preview/index.html`](preview/index.html)) with zero build tools or internet required:
 
 1. Clone or download the repo:
    ```bash
    git clone https://github.com/evan-freeman/knitcraft.git
    ```
-2. Double-click **`preview/index.html`** to open it in Chrome, Edge, Firefox, or Safari. Changes persist locally in your browser's `localStorage` (use **Tools → Restore Starter Demo Data** anytime).
-
-*(Optional: you can also serve `preview/` via **GitHub Pages** in repository Settings → Pages → Deploy from `main` / `/preview`.)*
+2. Double-click **`preview/index.html`** to open it in Chrome, Edge, Firefox, or Safari.
 
 ---
 
