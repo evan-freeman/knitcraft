@@ -48,7 +48,9 @@ jobs:
           echo "udid=$SIM_ID" >> "$GITHUB_OUTPUT"
 
       - name: Build and Run Unit Tests
+        shell: bash
         run: |
+          set -euo pipefail
           xcodebuild test \
             -project KnitCraft.xcodeproj \
             -scheme KnitCraft \

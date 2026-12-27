@@ -113,7 +113,7 @@ enum SeedProjects {
             counter: RowCounterState(
                 currentRow: 42,
                 targetRows: 220,
-                repeatCount: 2,
+                repeatCount: 0,
                 repeatCycleLength: 2,
                 autoWrapRepeat: true,
                 stitchCount: 31
@@ -532,7 +532,7 @@ enum SeedProjects {
             counter: RowCounterState(
                 currentRow: 96,
                 targetRows: 96,
-                repeatCount: 2,
+                repeatCount: 0,
                 repeatCycleLength: 2,
                 autoWrapRepeat: true,
                 stitchCount: 112

@@ -26,6 +26,7 @@ final class KnitCraftStoreTests: XCTestCase {
         store.incrementRow(for: projectID, by: -999)
         XCTAssertEqual(store.project(by: projectID)?.counter.currentRow, 0)
 
+        store.resetCounters(for: projectID)
         store.updateCounterConfig(for: projectID, targetRows: 100, repeatCycleLength: 4, autoWrapRepeat: true, stitchCount: 31)
         store.incrementRepeat(for: projectID, by: 3)
         XCTAssertEqual(store.project(by: projectID)?.counter.repeatCount, 3)
