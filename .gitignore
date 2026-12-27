@@ -1,0 +1,33 @@
+# Xcode / macOS
+.DS_Store
+DerivedData/
+build/
+.build/
+*.moved-aside
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.xcscmblueprint
+
+# Keep shared Xcode project and schemes tracked
+!KnitCraft.xcodeproj/project.pbxproj
+!KnitCraft.xcodeproj/xcshareddata/
+!KnitCraft.xcodeproj/xcshareddata/xcschemes/
+!KnitCraft.xcodeproj/xcshareddata/xcschemes/*.xcscheme
+
+# SwiftPM / Misc
+.swiftpm/
+Packages/
+*.ipa
+*.dSYM.zip
+*.dSYM
+__pycache__/
+*.pyc
