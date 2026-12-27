@@ -69,6 +69,8 @@ KnitCraftTests/
 ├── KnittingCalculatorsTests.swift
 ├── KnitCraftStoreTests.swift
 └── SeedDataIntegrityTests.swift
+preview/
+└── index.html              # Zero-dependency offline browser preview
 scripts/
 └── generate_xcodeproj.py
 project.yml
@@ -77,7 +79,21 @@ project.yml
 
 ---
 
-## Step-by-Step Instructions to Build & Run
+## Preview in Your Browser (Windows / Linux / Mac — No Xcode Needed)
+
+Want to click through KnitCraft on a PC right now? Open the self-contained offline preview ([`preview/index.html`](preview/index.html)) — it mirrors all 5 tabs, 24 catalog products, 6 projects, 8 step-by-step guides, stash/shopping workflows, calculators, procedural `<canvas>` stitch previews, Light/Dark mode, and an iPhone/Wide toggle with zero build tools or internet required.
+
+1. Clone or download the repo:
+   ```bash
+   git clone https://github.com/evan-freeman/knitcraft.git
+   ```
+2. Double-click **`preview/index.html`** to open it in Chrome, Edge, Firefox, or Safari. Changes persist locally in your browser's `localStorage` (use **Tools → Restore Starter Demo Data** anytime).
+
+*(Optional: you can also serve `preview/` via **GitHub Pages** in repository Settings → Pages → Deploy from `main` / `/preview`.)*
+
+---
+
+## Step-by-Step Instructions to Build & Run (iOS / Xcode)
 
 ### 1. Prerequisites
 - A Mac running **macOS 14 (Sonoma)** or newer
@@ -85,7 +101,7 @@ project.yml
 - An iOS Simulator runtime (installed via Xcode → *Settings → Components*) or a physical iPhone running **iOS 17.0+**
 
 ### 2. Clone the Repository
-Open Terminal on your Mac and clone this private repository:
+Open Terminal on your Mac and clone this repository:
 
 ```bash
 git clone https://github.com/evan-freeman/knitcraft.git
