@@ -1,9 +1,42 @@
 import SwiftUI
+import UniformTypeIdentifiers
+import UIKit
+
+struct KnitCraftBackupDocument: FileDocument {
+    static let readableContentTypes: [UTType] = [.json]
+
+    var text: String
+
+    init(text: String = "") {
+        self.text = text
+    }
+
+    init(configuration: ReadConfiguration) throws {
+        guard let data = configuration.file.regularFileContents,
+              let content = String(data: data, encoding: .utf8) else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        text = content
+    }
+
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: Data(text.utf8))
+    }
+}
 
 struct ToolsView: View {
     @Environment(KnitCraftStore.self) private var store
-    @State private var selectedTool: KnittingToolTab = .gauge
+    @State private var selectedTool: KnittingToolTab = .counter
     @State private var showingResetAlert = false
+
+    // Backup export / import state
+    @State private var isExporting = false
+    @State private var exportDocument = KnitCraftBackupDocument()
+    @State private var isImporting = false
+    @State private var showingPasteSheet = false
+    @State private var pasteBuffer = ""
+    @State private var backupMessage: String?
+    @State private var backupIsError = false
 
     // Gauge calculator state
     @State private var unit: MeasurementUnit = .inches
@@ -32,9 +65,9 @@ struct ToolsView: View {
     @State private var sliderMM: Double = 5.0
 
     enum KnittingToolTab: String, CaseIterable, Identifiable {
+        case counter = "Counter"
         case gauge = "Gauge"
         case yardage = "Yardage"
-        case sub = "Sub Yarn"
         case chart = "Needles"
 
         var id: String { rawValue }
@@ -44,7 +77,7 @@ struct ToolsView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                    Picker("Calculator", selection: $selectedTool) {
+                    Picker("Tool", selection: $selectedTool) {
                         ForEach(KnittingToolTab.allCases) { tab in
                             Text(tab.rawValue).tag(tab)
                         }
@@ -52,18 +85,19 @@ struct ToolsView: View {
                     .pickerStyle(.segmented)
 
                     switch selectedTool {
+                    case .counter:
+                        quickCounterCard
                     case .gauge:
                         gaugeCalculatorCard
                     case .yardage:
                         yardageEstimatorCard
-                    case .sub:
                         substitutionCard
                     case .chart:
                         needleConverterCard
                         cycWeightChartCard
                     }
 
-                    resetDemoFooter
+                    backupAndDataCard
                 }
                 .padding(.horizontal)
                 .padding(.vertical, 12)
@@ -74,14 +108,146 @@ struct ToolsView: View {
                 Button("Cancel", role: .cancel) {}
                 Button("Reset", role: .destructive) {
                     store.resetToDemoData()
+                    setBackupStatus("Restored starter demo data.", isError: false)
                 }
             } message: {
-                Text("This restores the original 6 sample projects, starter yarn stash, needles, and shopping list.")
+                Text("This restores the 4 sample projects, starter yarn stash, needles, shopping list, and quick counter.")
+            }
+            .fileExporter(
+                isPresented: $isExporting,
+                document: exportDocument,
+                contentType: .json,
+                defaultFilename: "knitcraft-backup.json"
+            ) { result in
+                switch result {
+                case .success:
+                    setBackupStatus("Backup JSON exported successfully.", isError: false)
+                case .failure(let error):
+                    setBackupStatus("Export failed: \(error.localizedDescription)", isError: true)
+                }
+            }
+            .fileImporter(
+                isPresented: $isImporting,
+                allowedContentTypes: [.json]
+            ) { result in
+                switch result {
+                case .success(let url):
+                    let accessed = url.startAccessingSecurityScopedResource()
+                    defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+                    do {
+                        let json = try String(contentsOf: url, encoding: .utf8)
+                        try store.importSnapshotJSON(json)
+                        setBackupStatus("Backup imported! Your projects & stash are synced.", isError: false)
+                    } catch {
+                        setBackupStatus("Import failed: \(error.localizedDescription)", isError: true)
+                    }
+                case .failure(let error):
+                    setBackupStatus("Import canceled: \(error.localizedDescription)", isError: true)
+                }
+            }
+            .sheet(isPresented: $showingPasteSheet) {
+                copyPasteBackupSheet
             }
         }
     }
 
-    // MARK: - 1. Gauge Calculator
+    // MARK: - 1. Standalone Quick Counter
+
+    private var quickCounterCard: some View {
+        let qc = store.quickCounter
+        return VStack(spacing: 14) {
+            HStack {
+                Label("Quick Swatch Counter", systemImage: "plus.circle.fill")
+                    .font(KnitTheme.sectionHeader)
+                Spacer()
+                if store.canUndoQuickCounter {
+                    Button {
+                        store.undoQuickCounter()
+                    } label: {
+                        Label("Undo", systemImage: "arrow.uturn.backward")
+                            .font(.caption2.weight(.bold))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 5)
+                            .background(KnitTheme.slate.opacity(0.14), in: Capsule())
+                            .foregroundStyle(KnitTheme.slate)
+                    }
+                }
+                Button("Reset") {
+                    store.resetQuickCounter()
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.red)
+            }
+
+            VStack(spacing: 4) {
+                Text("SWATCH / SCRATCH ROW")
+                    .font(.caption2.weight(.bold))
+                    .tracking(1.4)
+                    .foregroundStyle(.secondary)
+                Text("\(qc.currentRow)")
+                    .font(.system(size: 68, weight: .bold, design: .rounded).monospacedDigit())
+                Text("of \(qc.targetRows) target rows")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                ProgressView(value: qc.rowProgress)
+                    .tint(KnitTheme.accent)
+                    .padding(.top, 4)
+            }
+            .sensoryFeedback(.impact(flexibility: .soft), trigger: qc.currentRow)
+
+            Button {
+                store.incrementQuickCounter(by: 1)
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "plus")
+                        .font(.title2.weight(.bold))
+                    Text("Next Row")
+                        .font(.headline)
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 82)
+                .background(KnitTheme.accent, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            }
+            .buttonStyle(.plain)
+
+            HStack(spacing: 12) {
+                Button {
+                    store.incrementQuickCounter(by: -1)
+                } label: {
+                    Label("-1 Row", systemImage: "minus.circle")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                }
+                .buttonStyle(.bordered)
+                .disabled(qc.currentRow <= 0)
+
+                Button {
+                    store.incrementQuickRepeat(by: 1)
+                } label: {
+                    VStack(spacing: 1) {
+                        Text("Repeat: \(qc.repeatCount)")
+                            .font(.subheadline.weight(.semibold).monospacedDigit())
+                        Text(qc.repeatCycleLength > 0 ? "cycle of \(qc.repeatCycleLength)" : "free count")
+                            .font(.caption2)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 5)
+                }
+                .buttonStyle(.bordered)
+                .tint(KnitTheme.sage)
+            }
+
+            Text("Independent of projects — ideal for gauge swatches, sleeves, or quick repeats.")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .knitCard()
+    }
+
+    // MARK: - 2. Gauge Calculator
 
     private var gaugeResult: GaugeCalculationResult {
         KnittingCalculators.calculateGauge(
@@ -149,7 +315,7 @@ struct ToolsView: View {
         .knitCard()
     }
 
-    // MARK: - 2. Yardage & Skein Estimator
+    // MARK: - 3. Yardage & Substitution
 
     private var yardageResult: YardageEstimateResult {
         KnittingCalculators.estimateYardage(
@@ -204,16 +370,14 @@ struct ToolsView: View {
             HStack(spacing: 10) {
                 LabeledNumberField(title: "Yards per Skein", text: $yardsPerSkeinText)
                 Menu {
-                    ForEach(store.catalog.filter { $0.category == .yarn }) { product in
-                        Button("\(product.name) (\(product.yardagePerSkein ?? 200) yds)") {
-                            if let w = product.yarnWeight {
-                                yarnWeight = w
-                            }
-                            yardsPerSkeinText = "\(product.yardagePerSkein ?? 200)"
+                    ForEach(store.yarnPresets) { preset in
+                        Button("\(preset.name) (\(preset.yardagePerSkein) yds)") {
+                            yarnWeight = preset.yarnWeight
+                            yardsPerSkeinText = "\(preset.yardagePerSkein)"
                         }
                     }
                 } label: {
-                    Label("Pick Yarn", systemImage: "bag")
+                    Label("Preset", systemImage: "sparkles")
                         .font(.subheadline.weight(.semibold))
                         .padding(.horizontal, 12)
                         .padding(.vertical, 10)
@@ -243,8 +407,6 @@ struct ToolsView: View {
         }
         .knitCard()
     }
-
-    // MARK: - 3. Yarn Substitution
 
     private var substitutionResult: YarnSubstitutionResult {
         KnittingCalculators.calculateSubstitution(
@@ -385,14 +547,118 @@ struct ToolsView: View {
         .knitCard()
     }
 
-    private var resetDemoFooter: some View {
-        Button(role: .destructive) {
-            showingResetAlert = true
-        } label: {
-            Label("Restore Starter Demo Data", systemImage: "arrow.counterclockwise")
+    // MARK: - Portable JSON Backup
+
+    private var backupAndDataCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Portable Backup (iOS ↔ Web)", systemImage: "arrow.up.arrow.down.circle.fill")
+                .font(KnitTheme.sectionHeader)
+            Text("Export your projects, linked counters, stash, needles, and quick counter as schema v2 JSON — open it directly in the GitHub Pages preview or another iPhone.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            HStack(spacing: 10) {
+                Button {
+                    do {
+                        let json = try store.exportSnapshotJSON()
+                        exportDocument = KnitCraftBackupDocument(text: json)
+                        isExporting = true
+                    } catch {
+                        setBackupStatus("Could not build backup: \(error.localizedDescription)", isError: true)
+                    }
+                } label: {
+                    Label("Export JSON", systemImage: "square.and.arrow.up")
+                        .font(.caption.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 9)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(KnitTheme.sage)
+
+                Button {
+                    isImporting = true
+                } label: {
+                    Label("Import JSON", systemImage: "square.and.arrow.down")
+                        .font(.caption.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 9)
+                }
+                .buttonStyle(.bordered)
+            }
+
+            HStack {
+                Button("Copy / Paste JSON") {
+                    pasteBuffer = (try? store.exportSnapshotJSON()) ?? ""
+                    showingPasteSheet = true
+                }
                 .font(.caption.weight(.semibold))
+                Spacer()
+                Button(role: .destructive) {
+                    showingResetAlert = true
+                } label: {
+                    Label("Reset Demo Data", systemImage: "arrow.counterclockwise")
+                        .font(.caption.weight(.semibold))
+                }
+            }
+
+            if let backupMessage {
+                Text(backupMessage)
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(backupIsError ? Color.red : KnitTheme.sage)
+            }
         }
-        .padding(.top, 8)
+        .knitCard()
+    }
+
+    private var copyPasteBackupSheet: some View {
+        NavigationStack {
+            VStack(spacing: 12) {
+                Text("Copy this JSON to move your data to the web preview, or paste JSON exported from GitHub Pages below.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                TextEditor(text: $pasteBuffer)
+                    .font(.system(.caption, design: .monospaced))
+                    .padding(6)
+                    .background(KnitTheme.pageBackground, in: RoundedRectangle(cornerRadius: 10))
+                HStack(spacing: 12) {
+                    Button("Copy All") {
+                        UIPasteboard.general.string = pasteBuffer
+                        setBackupStatus("Copied backup JSON to clipboard.", isError: false)
+                        showingPasteSheet = false
+                    }
+                    .buttonStyle(.bordered)
+                    .frame(maxWidth: .infinity)
+
+                    Button("Import Pasted") {
+                        do {
+                            try store.importSnapshotJSON(pasteBuffer)
+                            setBackupStatus("Imported pasted JSON backup.", isError: false)
+                            showingPasteSheet = false
+                        } catch {
+                            setBackupStatus("Invalid backup JSON: \(error.localizedDescription)", isError: true)
+                            showingPasteSheet = false
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(KnitTheme.accent)
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .padding()
+            .navigationTitle("Backup JSON")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { showingPasteSheet = false }
+                }
+            }
+        }
+    }
+
+    private func setBackupStatus(_ message: String, isError: Bool) {
+        backupMessage = message
+        backupIsError = isError
     }
 }
 

@@ -5,8 +5,6 @@ struct AddEditProjectView: View {
     @Environment(\.dismiss) private var dismiss
 
     var editingProject: KnittingProject?
-    var preselectedProduct: CatalogProduct?
-    var preselectedColorway: YarnColorway?
 
     @State private var title = ""
     @State private var subtitle = ""
@@ -33,10 +31,6 @@ struct AddEditProjectView: View {
     @State private var newStepTitle = ""
     @State private var newStepText = ""
 
-    private var yarnCatalogProducts: [CatalogProduct] {
-        store.catalog.filter { $0.category == .yarn }
-    }
-
     var body: some View {
         NavigationStack {
             Form {
@@ -57,10 +51,10 @@ struct AddEditProjectView: View {
                 }
 
                 Section("Primary Yarn & Needles") {
-                    Picker("Catalog Yarn", selection: $selectedYarnID) {
+                    Picker("Yarn Preset", selection: $selectedYarnID) {
                         Text("Custom / Unlisted").tag(UUID?.none)
-                        ForEach(yarnCatalogProducts) { product in
-                            Text(product.name).tag(UUID?.some(product.id))
+                        ForEach(store.yarnPresets) { preset in
+                            Text(preset.name).tag(UUID?.some(preset.id))
                         }
                     }
                     Stepper("Skeins Needed: \(skeinsNeeded)", value: $skeinsNeeded, in: 1...40)
@@ -143,17 +137,11 @@ struct AddEditProjectView: View {
             .onChange(of: selectedYarnID) { _, newID in
                 guard editingProject == nil,
                       let newID,
-                      let product = store.product(by: newID) else { return }
-                if let weight = product.yarnWeight {
-                    yarnWeight = weight
-                }
-                if let us = product.recommendedNeedleUS {
-                    needleSizeUS = us.components(separatedBy: "–").first ?? us
-                }
-                if let mm = product.recommendedNeedleMM {
-                    needleSizeMM = mm.components(separatedBy: "–").first.map { "\($0) mm".replacingOccurrences(of: " mm mm", with: " mm") } ?? mm
-                }
-                accentHex = product.primaryColorHex
+                      let preset = store.yarnPreset(by: newID) else { return }
+                yarnWeight = preset.yarnWeight
+                needleSizeUS = preset.yarnWeight.needleRangeUS.components(separatedBy: "–").first ?? "US 8"
+                needleSizeMM = preset.yarnWeight.needleRangeMM.components(separatedBy: "–").first.map { "\($0) mm".replacingOccurrences(of: " mm mm", with: " mm") } ?? "5.0 mm"
+                accentHex = preset.primaryHex
             }
         }
     }
@@ -177,31 +165,19 @@ struct AddEditProjectView: View {
             accentHex = project.accentHex
             draftSteps = project.steps.sorted(by: { $0.order < $1.order })
             if let yarnMat = project.materials.first(where: { $0.category == .yarn }) {
-                selectedYarnID = yarnMat.catalogProductID
+                selectedYarnID = yarnMat.yarnPresetID
                 skeinsNeeded = yarnMat.quantityNeeded
-            }
-        } else if let product = preselectedProduct {
-            selectedYarnID = product.id
-            yarnWeight = product.yarnWeight ?? .worsted
-            title = "\(product.name) Project"
-            subtitle = "Custom knit using \(product.brand) \(product.name)"
-            accentHex = preselectedColorway?.hex ?? product.primaryColorHex
-            if let us = product.recommendedNeedleUS {
-                needleSizeUS = us.components(separatedBy: "–").first ?? us
-            }
-            if let mm = product.recommendedNeedleMM {
-                needleSizeMM = mm
             }
         }
     }
 
     private func saveProject() {
         var materials: [ProjectMaterialRequirement] = editingProject?.materials ?? []
-        if let selectedYarnID, let product = store.product(by: selectedYarnID) {
-            let colorway = preselectedColorway ?? product.colorways.first
+        if let selectedYarnID, let preset = store.yarnPreset(by: selectedYarnID) {
+            let colorway = preset.colorways.first
             let requirement = ProjectMaterialRequirement(
-                catalogProductID: product.id,
-                name: product.name,
+                yarnPresetID: preset.id,
+                name: preset.name,
                 category: .yarn,
                 quantityNeeded: skeinsNeeded,
                 unitLabel: skeinsNeeded == 1 ? "skein" : "skeins",

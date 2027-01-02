@@ -5,7 +5,6 @@ enum ProductCategory: String, CaseIterable, Codable, Identifiable, Sendable {
     case needles
     case hooks
     case notions
-    case kits
 
     var id: String { rawValue }
 
@@ -15,7 +14,6 @@ enum ProductCategory: String, CaseIterable, Codable, Identifiable, Sendable {
         case .needles: return "Needles"
         case .hooks: return "Crochet Hooks"
         case .notions: return "Notions"
-        case .kits: return "Knit Kits"
         }
     }
 
@@ -25,7 +23,6 @@ enum ProductCategory: String, CaseIterable, Codable, Identifiable, Sendable {
         case .needles: return "Needles"
         case .hooks: return "Hooks"
         case .notions: return "Notions"
-        case .kits: return "Kits"
         }
     }
 
@@ -35,7 +32,6 @@ enum ProductCategory: String, CaseIterable, Codable, Identifiable, Sendable {
         case .needles: return "pencil.and.ruler"
         case .hooks: return "wand.and.stars"
         case .notions: return "scissors"
-        case .kits: return "shippingbox.fill"
         }
     }
 }
@@ -118,24 +114,24 @@ enum YarnWeight: Int, CaseIterable, Codable, Identifiable, Comparable, Sendable 
         case .lace: return "Airy shawls, doilies, held-double mohair halos"
         case .fingering: return "Socks, lightweight shawls, fine garments"
         case .sport: return "Baby clothes, summer tops, colorwork mittens"
-        case .dk: return "Sweaters, cardigans, soft scarves, beanies"
-        case .worsted: return "All-purpose scarves, hats, sweaters, totes"
-        case .bulky: return "Cozy throws, quick scarves, textured cables"
-        case .superBulky: return "Weekend hats, chunky cowls, statement pillows"
-        case .jumbo: return "Arm-knit blankets, floor poufs, oversized baskets"
+        case .dk: return "Versatile sweaters, hats, scarves, cardigans"
+        case .worsted: return "Everyday sweaters, blankets, scarves, beanies"
+        case .bulky: return "Cozy winter scarves, cables, sofa throws"
+        case .superBulky: return "Weekend hats, sculptural cowls, slippers"
+        case .jumbo: return "Arm-knit throws, baskets, floor poufs"
         }
     }
 
     var defaultYardsPer100g: Int {
         switch self {
         case .lace: return 800
-        case .fingering: return 430
+        case .fingering: return 420
         case .sport: return 310
         case .dk: return 245
         case .worsted: return 200
         case .bulky: return 130
-        case .superBulky: return 75
-        case .jumbo: return 35
+        case .superBulky: return 85
+        case .jumbo: return 45
         }
     }
 }
@@ -146,7 +142,7 @@ struct YarnColorway: Identifiable, Codable, Hashable, Sendable {
     var hex: String
     var dyeLotHint: String
 
-    init(id: UUID = UUID(), name: String, hex: String, dyeLotHint: String = "Standard") {
+    init(id: UUID = UUID(), name: String, hex: String, dyeLotHint: String = "") {
         self.id = id
         self.name = name
         self.hex = hex
@@ -154,108 +150,17 @@ struct YarnColorway: Identifiable, Codable, Hashable, Sendable {
     }
 }
 
-struct CatalogProduct: Identifiable, Codable, Hashable, Sendable {
+struct YarnPreset: Identifiable, Codable, Hashable, Sendable {
     let id: UUID
     var name: String
     var brand: String
-    var category: ProductCategory
-    var priceUSD: Double
-    var rating: Double
-    var summary: String
-    var details: String
-    var careInstructions: String
-    var isCustom: Bool
-
-    // Yarn-specific attributes
-    var yarnWeight: YarnWeight?
-    var fiberContent: String?
-    var yardagePerSkein: Int?
-    var metersPerSkein: Int?
-    var gramsPerSkein: Int?
-    var recommendedNeedleUS: String?
-    var recommendedNeedleMM: String?
-    var gaugeStitchesPer4In: Double?
-    var gaugeRowsPer4In: Double?
+    var yarnWeight: YarnWeight
+    var fiberContent: String
+    var yardagePerSkein: Int
+    var gramsPerSkein: Int
     var colorways: [YarnColorway]
 
-    // Non-yarn attributes
-    var material: String?
-    var sizeSpec: String?
-    var includedItems: [String]
-
-    init(
-        id: UUID = UUID(),
-        name: String,
-        brand: String,
-        category: ProductCategory,
-        priceUSD: Double,
-        rating: Double = 4.8,
-        summary: String,
-        details: String,
-        careInstructions: String = "Store in a dry place away from direct sunlight.",
-        isCustom: Bool = false,
-        yarnWeight: YarnWeight? = nil,
-        fiberContent: String? = nil,
-        yardagePerSkein: Int? = nil,
-        metersPerSkein: Int? = nil,
-        gramsPerSkein: Int? = nil,
-        recommendedNeedleUS: String? = nil,
-        recommendedNeedleMM: String? = nil,
-        gaugeStitchesPer4In: Double? = nil,
-        gaugeRowsPer4In: Double? = nil,
-        colorways: [YarnColorway] = [],
-        material: String? = nil,
-        sizeSpec: String? = nil,
-        includedItems: [String] = []
-    ) {
-        self.id = id
-        self.name = name
-        self.brand = brand
-        self.category = category
-        self.priceUSD = priceUSD
-        self.rating = rating
-        self.summary = summary
-        self.details = details
-        self.careInstructions = careInstructions
-        self.isCustom = isCustom
-        self.yarnWeight = yarnWeight
-        self.fiberContent = fiberContent
-        self.yardagePerSkein = yardagePerSkein
-        self.metersPerSkein = metersPerSkein
-        self.gramsPerSkein = gramsPerSkein
-        self.recommendedNeedleUS = recommendedNeedleUS
-        self.recommendedNeedleMM = recommendedNeedleMM
-        self.gaugeStitchesPer4In = gaugeStitchesPer4In
-        self.gaugeRowsPer4In = gaugeRowsPer4In
-        self.colorways = colorways
-        self.material = material
-        self.sizeSpec = sizeSpec
-        self.includedItems = includedItems
-    }
-
-    var primaryColorHex: String {
-        colorways.first?.hex ?? {
-            switch category {
-            case .yarn: return "B85D43"
-            case .needles: return "5E7A66"
-            case .hooks: return "C78D3B"
-            case .notions: return "7A546E"
-            case .kits: return "4E6070"
-            }
-        }()
-    }
-
-    var formattedPrice: String {
-        String(format: "$%.2f", priceUSD)
-    }
-
-    var specBadgeText: String {
-        if let yarnWeight {
-            return yarnWeight.badgeLabel
-        }
-        if let sizeSpec, !sizeSpec.isEmpty {
-            return sizeSpec
-        }
-        return category.shortLabel
+    var primaryHex: String {
+        colorways.first?.hex ?? "B85D43"
     }
 }

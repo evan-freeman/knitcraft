@@ -4,19 +4,24 @@ import Observation
 @MainActor
 @Observable
 final class KnitCraftStore {
-    var catalog: [CatalogProduct] = []
     var projects: [KnittingProject] = []
     var stashYarns: [StashYarnItem] = []
     var needles: [NeedleItem] = []
     var shoppingList: [ShoppingItem] = []
     var completedGuideStepIDs: Set<UUID> = []
+    var quickCounter: RowCounterState = RowCounterState(targetRows: 40, repeatCycleLength: 4, stitchCount: 20)
     var lastPersistenceError: String?
+    var lastCounterAlertBanner: String?
 
-    let guides: [KnittingGuide] = SeedGuides.guides
-    let stitchPatterns: [StitchPattern] = SeedGuides.stitchPatterns
-    let abbreviations: [KnittingAbbreviation] = SeedGuides.abbreviations
+    let yarnPresets: [YarnPreset] = SeedLoader.bundle.yarnPresets
+    let guides: [KnittingGuide] = SeedLoader.bundle.guides
+    let stitchPatterns: [StitchPattern] = SeedLoader.bundle.stitchPatterns
+    let abbreviations: [KnittingAbbreviation] = SeedLoader.bundle.abbreviations
 
     private let persistence: StorePersistence
+    private var counterUndoStacks: [UUID: [RowCounterState]] = [:]
+    private var quickCounterUndoStack: [RowCounterState] = []
+    private let maxUndoDepth = 25
 
     init(persistence: StorePersistence = JSONFilePersistence()) {
         self.persistence = persistence
@@ -26,12 +31,7 @@ final class KnitCraftStore {
     private func loadOrSeed() {
         do {
             if let snapshot = try persistence.load() {
-                catalog = snapshot.catalog
-                projects = snapshot.projects
-                stashYarns = snapshot.stashYarns
-                needles = snapshot.needles
-                shoppingList = snapshot.shoppingList
-                completedGuideStepIDs = snapshot.completedGuideStepIDs
+                applySnapshot(snapshot)
                 return
             }
         } catch {
@@ -41,26 +41,45 @@ final class KnitCraftStore {
         saveSnapshot()
     }
 
-    private func applySeedData() {
-        catalog = SeedCatalog.products
-        projects = SeedProjects.projects
-        stashYarns = SeedProjects.starterStashYarns
-        needles = SeedProjects.starterNeedles
-        shoppingList = SeedProjects.starterShoppingList
-        completedGuideStepIDs = []
+    private func applySnapshot(_ snapshot: AppSnapshot) {
+        projects = snapshot.projects
+        stashYarns = snapshot.stashYarns
+        needles = snapshot.needles
+        shoppingList = snapshot.shoppingList
+        completedGuideStepIDs = snapshot.completedGuideStepIDs
+        quickCounter = snapshot.quickCounter
+        counterUndoStacks.removeAll()
+        quickCounterUndoStack.removeAll()
     }
 
-    private func saveSnapshot() {
-        let snapshot = AppSnapshot(
-            catalog: catalog,
+    private func applySeedData() {
+        let seed = SeedLoader.bundle
+        projects = seed.projects
+        stashYarns = seed.stashYarns
+        needles = seed.needles
+        shoppingList = seed.shoppingList
+        completedGuideStepIDs = []
+        quickCounter = seed.quickCounter
+        counterUndoStacks.removeAll()
+        quickCounterUndoStack.removeAll()
+        lastCounterAlertBanner = nil
+    }
+
+    var currentSnapshot: AppSnapshot {
+        AppSnapshot(
+            schemaVersion: AppSnapshot.currentSchemaVersion,
             projects: projects,
             stashYarns: stashYarns,
             needles: needles,
             shoppingList: shoppingList,
-            completedGuideStepIDs: completedGuideStepIDs
+            completedGuideStepIDs: completedGuideStepIDs,
+            quickCounter: quickCounter
         )
+    }
+
+    private func saveSnapshot() {
         do {
-            try persistence.save(snapshot)
+            try persistence.save(currentSnapshot)
             lastPersistenceError = nil
         } catch {
             lastPersistenceError = "Could not save changes: \(error.localizedDescription)"
@@ -72,30 +91,40 @@ final class KnitCraftStore {
         saveSnapshot()
     }
 
+    // MARK: - Portable Backup (iOS <-> Web)
+
+    func exportSnapshotJSON() throws -> String {
+        try SnapshotCodec.encodeString(currentSnapshot)
+    }
+
+    func importSnapshotJSON(_ jsonString: String) throws {
+        let snapshot = try SnapshotCodec.decode(from: jsonString)
+        applySnapshot(snapshot)
+        saveSnapshot()
+    }
+
     // MARK: - Lookups
 
     func project(by id: UUID) -> KnittingProject? {
         projects.first(where: { $0.id == id })
     }
 
-    func product(by id: UUID) -> CatalogProduct? {
-        catalog.first(where: { $0.id == id })
+    func yarnPreset(by id: UUID) -> YarnPreset? {
+        yarnPresets.first(where: { $0.id == id })
     }
 
     func guide(by id: UUID) -> KnittingGuide? {
         guides.first(where: { $0.id == id })
     }
 
-    func projectsUsing(productID: UUID) -> [KnittingProject] {
-        projects.filter { project in
-            project.materials.contains(where: { $0.catalogProductID == productID })
+    func stashSkeinsAvailable(for material: ProjectMaterialRequirement) -> Double {
+        stashYarns.filter { item in
+            if let presetID = material.yarnPresetID, item.yarnPresetID == presetID {
+                return true
+            }
+            return item.name.caseInsensitiveCompare(material.name) == .orderedSame
         }
-    }
-
-    func stashSkeinsAvailable(for catalogProductID: UUID) -> Double {
-        stashYarns
-            .filter { $0.catalogProductID == catalogProductID }
-            .reduce(0) { $0 + $1.skeinsOwned }
+        .reduce(0) { $0 + $1.skeinsOwned }
     }
 
     func hasNeedle(matchingMM mm: Double) -> Bool {
@@ -120,6 +149,10 @@ final class KnitCraftStore {
         projects.reduce(0) { $0 + $1.counter.currentRow }
     }
 
+    var totalTrackedSeconds: Int {
+        projects.reduce(0) { $0 + $1.totalTrackedSeconds }
+    }
+
     var totalStashSkeins: Double {
         stashYarns.reduce(0) { $0 + $1.skeinsOwned }
     }
@@ -134,6 +167,10 @@ final class KnitCraftStore {
 
     var purchasedShoppingItemsCount: Int {
         shoppingList.filter(\.isPurchased).count
+    }
+
+    var unpurchasedShoppingCount: Int {
+        shoppingList.filter { !$0.isPurchased }.count
     }
 
     // MARK: - Project & Counter Mutations
@@ -156,6 +193,7 @@ final class KnitCraftStore {
 
     func deleteProject(id: UUID) {
         projects.removeAll { $0.id == id }
+        counterUndoStacks[id] = nil
         saveSnapshot()
     }
 
@@ -166,16 +204,55 @@ final class KnitCraftStore {
         saveSnapshot()
     }
 
-    func incrementRow(for projectID: UUID, by delta: Int = 1) {
-        guard let index = projects.firstIndex(where: { $0.id == projectID }) else { return }
-        let updatedRow = max(0, projects[index].counter.currentRow + delta)
-        projects[index].counter.currentRow = updatedRow
+    private func pushUndoState(_ state: RowCounterState, for projectID: UUID) {
+        var stack = counterUndoStacks[projectID] ?? []
+        stack.append(state)
+        if stack.count > maxUndoDepth {
+            stack.removeFirst(stack.count - maxUndoDepth)
+        }
+        counterUndoStacks[projectID] = stack
+    }
+
+    func canUndoCounter(for projectID: UUID) -> Bool {
+        !(counterUndoStacks[projectID]?.isEmpty ?? true)
+    }
+
+    func undoLastCounterAction(for projectID: UUID) {
+        guard let index = projects.firstIndex(where: { $0.id == projectID }),
+              var stack = counterUndoStacks[projectID],
+              let previous = stack.popLast() else { return }
+        counterUndoStacks[projectID] = stack
+        projects[index].counter = previous
         projects[index].updatedAt = Date()
+        lastCounterAlertBanner = nil
         saveSnapshot()
+    }
+
+    @discardableResult
+    func incrementRow(for projectID: UUID, by delta: Int = 1) -> [RowAlert] {
+        guard let index = projects.firstIndex(where: { $0.id == projectID }) else { return [] }
+        let before = projects[index].counter
+        pushUndoState(before, for: projectID)
+
+        let result = CounterEngine.advanceMainRow(before, by: delta)
+        projects[index].counter = result.counter
+        projects[index].updatedAt = Date()
+
+        if let wrap = result.wrapAlerts.last {
+            lastCounterAlertBanner = "\(wrap.title): \(wrap.message)"
+        } else if let rem = result.activeReminders.first {
+            lastCounterAlertBanner = "\(rem.title): \(rem.message)"
+        } else {
+            lastCounterAlertBanner = nil
+        }
+
+        saveSnapshot()
+        return result.wrapAlerts + result.activeReminders
     }
 
     func incrementRepeat(for projectID: UUID, by delta: Int = 1) {
         guard let index = projects.firstIndex(where: { $0.id == projectID }) else { return }
+        pushUndoState(projects[index].counter, for: projectID)
         let cycle = projects[index].counter.repeatCycleLength
         let autoWrap = projects[index].counter.autoWrapRepeat
         let current = projects[index].counter.repeatCount
@@ -211,11 +288,134 @@ final class KnitCraftStore {
 
     func resetCounters(for projectID: UUID) {
         guard let index = projects.firstIndex(where: { $0.id == projectID }) else { return }
+        pushUndoState(projects[index].counter, for: projectID)
         projects[index].counter.currentRow = 0
         projects[index].counter.repeatCount = 0
+        for idx in projects[index].counter.linkedCounters.indices {
+            projects[index].counter.linkedCounters[idx].currentValue = 0
+            projects[index].counter.linkedCounters[idx].completedCycles = 0
+        }
+        projects[index].updatedAt = Date()
+        lastCounterAlertBanner = nil
+        saveSnapshot()
+    }
+
+    // MARK: - Linked Counters & Row Reminders
+
+    func addLinkedCounter(for projectID: UUID, counter: LinkedCounter) {
+        guard let index = projects.firstIndex(where: { $0.id == projectID }) else { return }
+        projects[index].counter.linkedCounters.append(counter)
         projects[index].updatedAt = Date()
         saveSnapshot()
     }
+
+    func incrementLinkedCounter(projectID: UUID, counterID: UUID, by delta: Int = 1) {
+        guard let pIndex = projects.firstIndex(where: { $0.id == projectID }),
+              let cIndex = projects[pIndex].counter.linkedCounters.firstIndex(where: { $0.id == counterID }) else { return }
+        pushUndoState(projects[pIndex].counter, for: projectID)
+        let current = projects[pIndex].counter.linkedCounters[cIndex]
+        let (updated, didWrap) = CounterEngine.incrementLinkedCounter(current, by: delta)
+        projects[pIndex].counter.linkedCounters[cIndex] = updated
+        if didWrap, let msg = updated.alertOnWrap, !msg.isEmpty {
+            lastCounterAlertBanner = "\(updated.name): \(msg)"
+        }
+        projects[pIndex].updatedAt = Date()
+        saveSnapshot()
+    }
+
+    func toggleLinkedCounterLink(projectID: UUID, counterID: UUID) {
+        guard let pIndex = projects.firstIndex(where: { $0.id == projectID }),
+              let cIndex = projects[pIndex].counter.linkedCounters.firstIndex(where: { $0.id == counterID }) else { return }
+        projects[pIndex].counter.linkedCounters[cIndex].linkedToMainRow.toggle()
+        projects[pIndex].updatedAt = Date()
+        saveSnapshot()
+    }
+
+    func deleteLinkedCounter(projectID: UUID, counterID: UUID) {
+        guard let pIndex = projects.firstIndex(where: { $0.id == projectID }) else { return }
+        projects[pIndex].counter.linkedCounters.removeAll { $0.id == counterID }
+        projects[pIndex].updatedAt = Date()
+        saveSnapshot()
+    }
+
+    func addRowReminder(for projectID: UUID, reminder: RowReminder) {
+        guard let pIndex = projects.firstIndex(where: { $0.id == projectID }) else { return }
+        projects[pIndex].counter.rowReminders.append(reminder)
+        projects[pIndex].updatedAt = Date()
+        saveSnapshot()
+    }
+
+    func deleteRowReminder(projectID: UUID, reminderID: UUID) {
+        guard let pIndex = projects.firstIndex(where: { $0.id == projectID }) else { return }
+        projects[pIndex].counter.rowReminders.removeAll { $0.id == reminderID }
+        projects[pIndex].updatedAt = Date()
+        saveSnapshot()
+    }
+
+    // MARK: - Session Timer
+
+    func recordSessionTime(for projectID: UUID, seconds: Int, rowsDelta: Int = 0) {
+        guard seconds > 0 || rowsDelta > 0 else { return }
+        guard let index = projects.firstIndex(where: { $0.id == projectID }) else { return }
+        projects[index].totalTrackedSeconds += max(0, seconds)
+        projects[index].trackedRowsLogged += max(0, rowsDelta)
+        projects[index].updatedAt = Date()
+        saveSnapshot()
+    }
+
+    // MARK: - Standalone Quick Counter (Tools Tab)
+
+    var canUndoQuickCounter: Bool {
+        !quickCounterUndoStack.isEmpty
+    }
+
+    func incrementQuickCounter(by delta: Int = 1) {
+        quickCounterUndoStack.append(quickCounter)
+        if quickCounterUndoStack.count > maxUndoDepth {
+            quickCounterUndoStack.removeFirst(quickCounterUndoStack.count - maxUndoDepth)
+        }
+        quickCounter.currentRow = max(0, quickCounter.currentRow + delta)
+        saveSnapshot()
+    }
+
+    func incrementQuickRepeat(by delta: Int = 1) {
+        quickCounterUndoStack.append(quickCounter)
+        if quickCounterUndoStack.count > maxUndoDepth {
+            quickCounterUndoStack.removeFirst(quickCounterUndoStack.count - maxUndoDepth)
+        }
+        let cycle = quickCounter.repeatCycleLength
+        if quickCounter.autoWrapRepeat && cycle > 0 {
+            quickCounter.repeatCount = ((quickCounter.repeatCount + delta) % cycle + cycle) % cycle
+        } else {
+            quickCounter.repeatCount = max(0, quickCounter.repeatCount + delta)
+        }
+        saveSnapshot()
+    }
+
+    func undoQuickCounter() {
+        guard let previous = quickCounterUndoStack.popLast() else { return }
+        quickCounter = previous
+        saveSnapshot()
+    }
+
+    func resetQuickCounter() {
+        quickCounterUndoStack.append(quickCounter)
+        quickCounter.currentRow = 0
+        quickCounter.repeatCount = 0
+        saveSnapshot()
+    }
+
+    func updateQuickCounterConfig(targetRows: Int, repeatCycleLength: Int, stitchCount: Int) {
+        quickCounter.targetRows = max(1, targetRows)
+        quickCounter.repeatCycleLength = max(0, repeatCycleLength)
+        quickCounter.stitchCount = max(0, stitchCount)
+        if quickCounter.autoWrapRepeat && quickCounter.repeatCycleLength > 0 {
+            quickCounter.repeatCount %= quickCounter.repeatCycleLength
+        }
+        saveSnapshot()
+    }
+
+    // MARK: - Steps & Notes
 
     func toggleProjectStep(projectID: UUID, stepID: UUID) {
         guard let pIndex = projects.firstIndex(where: { $0.id == projectID }),
@@ -257,62 +457,32 @@ final class KnitCraftStore {
         saveSnapshot()
     }
 
-    // MARK: - Catalog Mutations
-
-    func addCatalogProduct(_ product: CatalogProduct) {
-        catalog.insert(product, at: 0)
-        saveSnapshot()
-    }
-
     // MARK: - Stash & Needle Inventory Mutations
 
-    func addYarnToStash(
-        from product: CatalogProduct,
-        colorway: YarnColorway,
-        skeins: Double,
-        dyeLot: String = "",
-        location: String = "Main Basket"
-    ) {
-        let clamped = max(0.5, skeins)
+    func addStashYarn(_ item: StashYarnItem) {
         if let existingIndex = stashYarns.firstIndex(where: {
-            $0.catalogProductID == product.id &&
-            $0.colorwayName.caseInsensitiveCompare(colorway.name) == .orderedSame
-        }) {
-            stashYarns[existingIndex].skeinsOwned += clamped
-            if !dyeLot.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                stashYarns[existingIndex].dyeLot = dyeLot
+            if let pid = item.yarnPresetID, $0.yarnPresetID == pid {
+                return $0.colorwayName.caseInsensitiveCompare(item.colorwayName) == .orderedSame
             }
-            if !location.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                stashYarns[existingIndex].storageLocation = location
+            return $0.name.caseInsensitiveCompare(item.name) == .orderedSame &&
+                $0.colorwayName.caseInsensitiveCompare(item.colorwayName) == .orderedSame
+        }) {
+            stashYarns[existingIndex].skeinsOwned += max(0.5, item.skeinsOwned)
+            if !item.dyeLot.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                stashYarns[existingIndex].dyeLot = item.dyeLot
+            }
+            if !item.storageLocation.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                stashYarns[existingIndex].storageLocation = item.storageLocation
             }
         } else {
-            let item = StashYarnItem(
-                catalogProductID: product.id,
-                name: product.name,
-                brand: product.brand,
-                yarnWeight: product.yarnWeight ?? .worsted,
-                fiberContent: product.fiberContent ?? "Mixed Fiber",
-                colorwayName: colorway.name,
-                colorwayHex: colorway.hex,
-                dyeLot: dyeLot.isEmpty ? colorway.dyeLotHint : dyeLot,
-                skeinsOwned: clamped,
-                yardsPerSkein: product.yardagePerSkein ?? 200,
-                gramsPerSkein: product.gramsPerSkein ?? 100,
-                storageLocation: location.isEmpty ? "Main Basket" : location
-            )
             stashYarns.insert(item, at: 0)
         }
         saveSnapshot()
     }
 
-    func addCustomStashYarn(_ item: StashYarnItem) {
-        stashYarns.insert(item, at: 0)
-        saveSnapshot()
-    }
-
     func adjustStashSkeins(id: UUID, delta: Double) {
         guard let index = stashYarns.firstIndex(where: { $0.id == id }) else { return }
-        let updated = max(0, (stashYarns[index].skeinsOwned + delta))
+        let updated = max(0, stashYarns[index].skeinsOwned + delta)
         stashYarns[index].skeinsOwned = (updated * 10).rounded() / 10
         saveSnapshot()
     }
@@ -334,98 +504,53 @@ final class KnitCraftStore {
 
     // MARK: - Shopping List Mutations
 
-    func addToShoppingList(from product: CatalogProduct, colorway: YarnColorway? = nil, quantity: Int = 1) {
-        let resolvedColorway = colorway ?? product.colorways.first
-        let qty = max(1, quantity)
-
-        if let existingIndex = shoppingList.firstIndex(where: {
-            $0.catalogProductID == product.id &&
-            ($0.colorwayName ?? "").caseInsensitiveCompare(resolvedColorway?.name ?? "") == .orderedSame &&
-            !$0.isPurchased
-        }) {
-            shoppingList[existingIndex].quantity += qty
-        } else {
-            let parsedMM = Self.extractFirstDouble(from: product.recommendedNeedleMM)
-            let inferredNeedleType: NeedleType? = {
-                switch product.category {
-                case .needles:
-                    let lower = product.name.lowercased()
-                    if lower.contains("interchangeable") { return .interchangeable }
-                    if lower.contains("double-pointed") || lower.contains("dpn") { return .doublePointed }
-                    if lower.contains("straight") { return .straight }
-                    return .circular
-                case .hooks:
-                    return .crochetHook
-                default:
-                    return nil
-                }
-            }()
-
-            let item = ShoppingItem(
-                catalogProductID: product.id,
-                name: product.name,
-                brand: product.brand,
-                category: product.category,
-                colorwayName: resolvedColorway?.name,
-                colorwayHex: resolvedColorway?.hex,
-                quantity: qty,
-                estimatedUnitPrice: product.priceUSD,
-                isPurchased: false,
-                yarnWeight: product.yarnWeight,
-                yardsPerSkein: product.yardagePerSkein,
-                gramsPerSkein: product.gramsPerSkein,
-                fiberContent: product.fiberContent,
-                needleSizeUS: product.recommendedNeedleUS,
-                needleSizeMM: parsedMM,
-                needleType: inferredNeedleType
-            )
-            shoppingList.insert(item, at: 0)
-        }
-        saveSnapshot()
-    }
-
     @discardableResult
     func addMissingMaterialsToShoppingList(for projectID: UUID) -> Int {
         guard let project = project(by: projectID) else { return 0 }
         var addedCount = 0
 
         for material in project.materials {
-            let linkedProduct = material.catalogProductID.flatMap { product(by: $0) }
             if material.category == .yarn {
-                let owned = material.catalogProductID.map { stashSkeinsAvailable(for: $0) } ?? 0
+                let owned = stashSkeinsAvailable(for: material)
                 let missing = Int(ceil(max(0, Double(material.quantityNeeded) - owned)))
                 guard missing > 0 else { continue }
 
-                if let linkedProduct {
-                    let matchedColor = linkedProduct.colorways.first {
-                        $0.name.caseInsensitiveCompare(material.colorwayName ?? "") == .orderedSame
-                    } ?? linkedProduct.colorways.first
-                    addToShoppingList(from: linkedProduct, colorway: matchedColor, quantity: missing)
+                if let existingIdx = shoppingList.firstIndex(where: {
+                    !$0.isPurchased &&
+                    $0.category == .yarn &&
+                    $0.name.caseInsensitiveCompare(material.name) == .orderedSame &&
+                    ($0.colorwayName ?? "").caseInsensitiveCompare(material.colorwayName ?? "") == .orderedSame
+                }) {
+                    shoppingList[existingIdx].quantity = max(shoppingList[existingIdx].quantity, missing)
                 } else {
+                    let preset = material.yarnPresetID.flatMap { yarnPreset(by: $0) }
                     let item = ShoppingItem(
+                        yarnPresetID: material.yarnPresetID,
                         name: material.name,
+                        brand: preset?.brand ?? "",
                         category: .yarn,
                         colorwayName: material.colorwayName,
-                        colorwayHex: material.colorwayHex,
+                        colorwayHex: material.colorwayHex ?? preset?.primaryHex,
                         quantity: missing,
-                        estimatedUnitPrice: 0,
+                        estimatedUnitPrice: 14.00,
                         notes: "Needed for \(project.title)",
-                        yarnWeight: project.yarnWeight,
-                        yardsPerSkein: project.yarnWeight.defaultYardsPer100g,
-                        gramsPerSkein: 100
+                        yarnWeight: preset?.yarnWeight ?? project.yarnWeight,
+                        yardsPerSkein: preset?.yardagePerSkein ?? project.yarnWeight.defaultYardsPer100g,
+                        gramsPerSkein: preset?.gramsPerSkein ?? 100,
+                        fiberContent: preset?.fiberContent
                     )
                     shoppingList.insert(item, at: 0)
-                    saveSnapshot()
                 }
                 addedCount += 1
             } else if material.category == .needles {
-                let needleMM = Self.extractFirstDouble(from: linkedProduct?.recommendedNeedleMM ?? project.needleSizeMM)
+                let needleMM = Self.extractFirstDouble(from: project.needleSizeMM)
                 if let needleMM, hasNeedle(matchingMM: needleMM) {
                     continue
                 }
-                if let linkedProduct {
-                    addToShoppingList(from: linkedProduct, quantity: material.quantityNeeded)
-                } else {
+                let alreadyListed = shoppingList.contains {
+                    !$0.isPurchased && $0.name.caseInsensitiveCompare(material.name) == .orderedSame
+                }
+                if !alreadyListed {
                     let item = ShoppingItem(
                         name: material.name,
                         category: .needles,
@@ -436,20 +561,28 @@ final class KnitCraftStore {
                         needleType: .circular
                     )
                     shoppingList.insert(item, at: 0)
-                    saveSnapshot()
+                    addedCount += 1
                 }
-                addedCount += 1
-            } else if let linkedProduct {
+            } else {
                 let alreadyListed = shoppingList.contains {
-                    $0.catalogProductID == linkedProduct.id && !$0.isPurchased
+                    !$0.isPurchased && $0.name.caseInsensitiveCompare(material.name) == .orderedSame
                 }
                 if !alreadyListed {
-                    addToShoppingList(from: linkedProduct, quantity: material.quantityNeeded)
+                    let item = ShoppingItem(
+                        name: material.name,
+                        category: material.category,
+                        quantity: material.quantityNeeded,
+                        notes: "Needed for \(project.title)"
+                    )
+                    shoppingList.insert(item, at: 0)
                     addedCount += 1
                 }
             }
         }
 
+        if addedCount > 0 {
+            saveSnapshot()
+        }
         return addedCount
     }
 
@@ -486,7 +619,7 @@ final class KnitCraftStore {
                 let resolvedColorName = item.colorwayName ?? "Natural"
                 let resolvedHex = item.colorwayHex ?? "B85D43"
                 if let existingIdx = stashYarns.firstIndex(where: {
-                    if let pid = item.catalogProductID, $0.catalogProductID == pid {
+                    if let pid = item.yarnPresetID, $0.yarnPresetID == pid {
                         return $0.colorwayName.caseInsensitiveCompare(resolvedColorName) == .orderedSame
                     }
                     return $0.name.caseInsensitiveCompare(item.name) == .orderedSame &&
@@ -495,7 +628,7 @@ final class KnitCraftStore {
                     stashYarns[existingIdx].skeinsOwned += Double(item.quantity)
                 } else {
                     let stashItem = StashYarnItem(
-                        catalogProductID: item.catalogProductID,
+                        yarnPresetID: item.yarnPresetID,
                         name: item.name,
                         brand: item.brand,
                         yarnWeight: item.yarnWeight ?? .worsted,
@@ -514,7 +647,6 @@ final class KnitCraftStore {
                 movedCount += 1
             } else if item.category == .needles || item.category == .hooks {
                 let needle = NeedleItem(
-                    catalogProductID: item.catalogProductID,
                     type: item.needleType ?? (item.category == .hooks ? .crochetHook : .circular),
                     sizeUS: item.needleSizeUS ?? "US 8",
                     sizeMM: item.needleSizeMM ?? 5.0,

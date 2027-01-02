@@ -1,47 +1,34 @@
 import SwiftUI
 
 struct ContentView: View {
+    @Environment(KnitCraftStore.self) private var store
     @State private var selectedTab: TabSelection = .projects
 
     enum TabSelection: Hashable {
         case projects
-        case catalog
-        case guides
         case stash
+        case guides
         case tools
     }
 
     var body: some View {
         TabView(selection: $selectedTab) {
-            ProjectsView()
-                .tabItem {
-                    Label("Projects", systemImage: "list.clipboard")
-                }
-                .tag(TabSelection.projects)
+            Tab("Projects", systemImage: "list.clipboard", value: .projects) {
+                ProjectsView()
+            }
 
-            CatalogView()
-                .tabItem {
-                    Label("Catalog", systemImage: "bag")
-                }
-                .tag(TabSelection.catalog)
+            Tab("Stash", systemImage: "archivebox", value: .stash) {
+                StashView()
+            }
+            .badge(store.unpurchasedShoppingCount)
 
-            GuidesView()
-                .tabItem {
-                    Label("Guides", systemImage: "book.pages")
-                }
-                .tag(TabSelection.guides)
+            Tab("Guides", systemImage: "book.pages", value: .guides) {
+                GuidesView()
+            }
 
-            StashView()
-                .tabItem {
-                    Label("Stash", systemImage: "archivebox")
-                }
-                .tag(TabSelection.stash)
-
-            ToolsView()
-                .tabItem {
-                    Label("Tools", systemImage: "ruler")
-                }
-                .tag(TabSelection.tools)
+            Tab("Tools", systemImage: "ruler", value: .tools) {
+                ToolsView()
+            }
         }
     }
 }

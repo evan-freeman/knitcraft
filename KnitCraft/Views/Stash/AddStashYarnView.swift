@@ -4,6 +4,7 @@ struct AddStashYarnView: View {
     @Environment(KnitCraftStore.self) private var store
     @Environment(\.dismiss) private var dismiss
 
+    @State private var selectedPresetID: UUID?
     @State private var name = ""
     @State private var brand = ""
     @State private var weight: YarnWeight = .worsted
@@ -30,6 +31,30 @@ struct AddStashYarnView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section("Quick-Fill Preset") {
+                    Menu {
+                        ForEach(store.yarnPresets) { preset in
+                            Button("\(preset.name) (\(preset.yarnWeight.badgeLabel))") {
+                                selectedPresetID = preset.id
+                                name = preset.name
+                                brand = preset.brand
+                                weight = preset.yarnWeight
+                                fiber = preset.fiberContent
+                                yardsPerSkeinText = "\(preset.yardagePerSkein)"
+                                gramsPerSkeinText = "\(preset.gramsPerSkein)"
+                                if let cw = preset.colorways.first {
+                                    colorwayName = cw.name
+                                    colorwayHex = cw.hex
+                                    dyeLot = cw.dyeLotHint
+                                }
+                            }
+                        }
+                    } label: {
+                        Label("Choose a Yarn Preset", systemImage: "sparkles")
+                            .font(.subheadline.weight(.medium))
+                    }
+                }
+
                 Section("Yarn Details") {
                     TextField("Yarn Name", text: $name)
                     TextField("Brand", text: $brand)
@@ -81,6 +106,7 @@ struct AddStashYarnView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         let item = StashYarnItem(
+                            yarnPresetID: selectedPresetID,
                             name: name.trimmingCharacters(in: .whitespaces),
                             brand: brand.trimmingCharacters(in: .whitespaces).isEmpty ? "Independent Dyer" : brand.trimmingCharacters(in: .whitespaces),
                             yarnWeight: weight,
@@ -94,7 +120,7 @@ struct AddStashYarnView: View {
                             storageLocation: storageLocation.isEmpty ? "Main Basket" : storageLocation,
                             notes: notes
                         )
-                        store.addCustomStashYarn(item)
+                        store.addStashYarn(item)
                         dismiss()
                     }
                     .fontWeight(.semibold)

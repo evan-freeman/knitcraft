@@ -92,9 +92,9 @@ struct ProjectsView: View {
                 tint: KnitTheme.ochre
             )
             ProjectStatPill(
-                title: "Finished",
-                value: "\(store.completedProjectsCount)",
-                icon: "checkmark.seal.fill",
+                title: "Time Knit",
+                value: KnittingProject.formatDuration(seconds: store.totalTrackedSeconds),
+                icon: "stopwatch.fill",
                 tint: KnitTheme.sage
             )
         }
@@ -208,9 +208,12 @@ private struct ProjectSummaryCard: View {
                     StatusBadge(status: project.status)
                 }
 
-                HStack(spacing: 8) {
+                HStack(spacing: 6) {
                     MetaTag(icon: "circle.grid.cross", text: project.yarnWeight.badgeLabel)
                     MetaTag(icon: "pencil.and.ruler", text: project.needleSizeUS)
+                    if project.stitchChart != nil {
+                        MetaTag(icon: "square.grid.3x3", text: "Chart")
+                    }
                     Spacer()
                     Text("Row \(project.counter.currentRow)/\(project.counter.targetRows)")
                         .font(.caption.weight(.semibold).monospacedDigit())

@@ -100,7 +100,7 @@ struct StashView: View {
                 ContentUnavailableView(
                     "Yarn Stash Is Empty",
                     systemImage: "archivebox",
-                    description: Text("Add yarn from the Catalog or tap + to log skeins you already own.")
+                    description: Text("Tap + to log skeins you already own or pick from starter yarn presets.")
                 )
                 .listRowBackground(Color.clear)
             } else {
@@ -279,7 +279,7 @@ struct StashView: View {
                 ContentUnavailableView(
                     "Shopping List Clear",
                     systemImage: "cart",
-                    description: Text("Add yarn from Catalog or tap + to note notions for your next project.")
+                    description: Text("Tap + to add yarn or notions, or check a project's Materials card to add missing items.")
                 )
                 .listRowBackground(Color.clear)
             } else {
