@@ -9,6 +9,8 @@ struct ProjectDetailView: View {
     @State private var showingEditProject = false
     @State private var showingAddStep = false
     @State private var showingCounterSettings = false
+    @State private var showingAddLinkedCounter = false
+    @State private var showingAddReminder = false
     @State private var showingDeleteConfirm = false
     @State private var selectedAbbreviation: KnittingAbbreviation?
     @State private var toastMessage: String?
@@ -22,6 +24,20 @@ struct ProjectDetailView: View {
     @State private var editAutoWrap = true
     @State private var editStitchCount = 0
 
+    @State private var newLinkedName = ""
+    @State private var newLinkedCycle = 8
+    @State private var newLinkedStartRow = 1
+    @State private var newLinkedAutoWrap = true
+    @State private var newLinkedToMain = true
+    @State private var newLinkedAlert = ""
+
+    @State private var newRemTitle = ""
+    @State private var newRemMessage = ""
+    @State private var newRemMode = 0 // 0 = exact row, 1 = every N rows
+    @State private var newRemRow = 20
+    @State private var newRemInterval = 6
+    @State private var newRemStartRow = 1
+
     private var project: KnittingProject? {
         store.project(by: projectID)
     }
@@ -33,6 +49,11 @@ struct ProjectDetailView: View {
                     VStack(spacing: 16) {
                         headerCard(project)
                         counterCard(project)
+                        if let chart = project.stitchChart {
+                            StitchChartView(chart: chart, currentRow: project.counter.currentRow) { delta in
+                                store.incrementRow(for: project.id, by: delta)
+                            }
+                        }
                         stepsCard(project)
                         materialsCard(project)
                         notesAndGaugeCard(project)
@@ -92,6 +113,12 @@ struct ProjectDetailView: View {
                 .sheet(isPresented: $showingCounterSettings) {
                     counterSettingsSheet(project)
                 }
+                .sheet(isPresented: $showingAddLinkedCounter) {
+                    addLinkedCounterSheet(project)
+                }
+                .sheet(isPresented: $showingAddReminder) {
+                    addReminderSheet(project)
+                }
                 .sheet(item: $selectedAbbreviation) { abbr in
                     AbbreviationDetailSheet(abbreviation: abbr)
                         .presentationDetents([.height(220)])
@@ -148,7 +175,7 @@ struct ProjectDetailView: View {
                 SpecItem(label: "Yarn Weight", value: project.yarnWeight.badgeLabel)
                 SpecItem(label: "Needles", value: "\(project.needleSizeUS) (\(project.needleSizeMM))")
                 SpecItem(label: "Skill Level", value: project.difficulty.displayName)
-                SpecItem(label: "Est. Time", value: String(format: "%.0f hrs", project.estimatedHours))
+                SpecItem(label: "Time Knit", value: project.totalTrackedSeconds > 0 ? (project.formattedTrackedTime + (project.minutesPerRowText.map { " • \($0)" } ?? "")) : "Not started")
             }
 
             VStack(alignment: .leading, spacing: 5) {
@@ -169,11 +196,25 @@ struct ProjectDetailView: View {
     }
 
     private func counterCard(_ project: KnittingProject) -> some View {
-        VStack(spacing: 14) {
+        let activeReminders = CounterEngine.activeAlerts(for: project.counter.currentRow, counter: project.counter)
+
+        return VStack(spacing: 14) {
             HStack {
-                Label("Row & Repeat Counter", systemImage: "number.circle.fill")
+                Label("Row & Linked Counters", systemImage: "number.circle.fill")
                     .font(KnitTheme.sectionHeader)
                 Spacer()
+                if store.canUndoCounter(for: project.id) {
+                    Button {
+                        store.undoLastCounterAction(for: project.id)
+                    } label: {
+                        Label("Undo", systemImage: "arrow.uturn.backward")
+                            .font(.caption2.weight(.bold))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 5)
+                            .background(KnitTheme.slate.opacity(0.14), in: Capsule())
+                            .foregroundStyle(KnitTheme.slate)
+                    }
+                }
                 Button {
                     editTargetRows = project.counter.targetRows
                     editCycleLength = project.counter.repeatCycleLength
@@ -197,98 +238,252 @@ struct ProjectDetailView: View {
                 }
             }
 
-            HStack(spacing: 16) {
-                // Row Counter
-                VStack(spacing: 8) {
-                    Text("ROW")
-                        .font(.caption2.weight(.bold))
-                        .tracking(1)
-                        .foregroundStyle(.secondary)
-                    Text("\(project.counter.currentRow)")
-                        .font(KnitTheme.compactCounterDigits)
-                    Text("of \(project.counter.targetRows)")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    HStack(spacing: 12) {
-                        Button {
-                            store.incrementRow(for: project.id, by: -1)
-                        } label: {
-                            Image(systemName: "minus.circle.fill")
-                                .font(.title2)
-                                .foregroundStyle(.secondary)
+            // Active Row Reminder / Wrap Alert Banner
+            if !activeReminders.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(activeReminders) { alert in
+                        HStack(alignment: .top, spacing: 8) {
+                            Image(systemName: "bell.badge.fill")
+                                .foregroundStyle(KnitTheme.ochre)
+                                .font(.caption)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text("Row \(project.counter.currentRow) • \(alert.title)")
+                                    .font(.caption.weight(.bold))
+                                Text(alert.message)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
                         }
-                        .accessibilityLabel("Decrease Row")
-
-                        Button {
-                            store.incrementRow(for: project.id, by: 1)
-                        } label: {
-                            Image(systemName: "plus.circle.fill")
-                                .font(.title)
-                                .foregroundStyle(KnitTheme.accent)
-                        }
-                        .accessibilityLabel("Increase Row")
                     }
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
-                .background(KnitTheme.pageBackground, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .sensoryFeedback(.impact(flexibility: .soft), trigger: project.counter.currentRow)
-
-                // Repeat Counter
-                VStack(spacing: 8) {
-                    Text("REPEAT")
-                        .font(.caption2.weight(.bold))
-                        .tracking(1)
-                        .foregroundStyle(.secondary)
-                    Text("\(project.counter.repeatCount)")
-                        .font(KnitTheme.compactCounterDigits)
-                    Text(project.counter.repeatCycleLength > 0 ? "cycle of \(project.counter.repeatCycleLength)" : "free count")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    HStack(spacing: 12) {
-                        Button {
-                            store.incrementRepeat(for: project.id, by: -1)
-                        } label: {
-                            Image(systemName: "minus.circle.fill")
-                                .font(.title2)
-                                .foregroundStyle(.secondary)
-                        }
-                        .accessibilityLabel("Decrease Repeat")
-
-                        Button {
-                            store.incrementRepeat(for: project.id, by: 1)
-                        } label: {
-                            Image(systemName: "plus.circle.fill")
-                                .font(.title)
-                                .foregroundStyle(KnitTheme.sage)
-                        }
-                        .accessibilityLabel("Increase Repeat")
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
-                .background(KnitTheme.pageBackground, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .sensoryFeedback(.selection, trigger: project.counter.repeatCount)
+                .padding(10)
+                .background(KnitTheme.ochre.opacity(0.15), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
 
-            if project.counter.stitchCount > 0 {
-                HStack {
-                    Image(systemName: "circle.grid.2x2")
-                        .font(.caption)
+            // Primary Row Counter Box
+            HStack(spacing: 16) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("MAIN ROW")
+                        .font(.caption2.weight(.bold))
+                        .tracking(1)
                         .foregroundStyle(.secondary)
-                    Text("Active Stitch Count: \(project.counter.stitchCount) sts")
-                        .font(.caption.weight(.medium))
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text("\(project.counter.currentRow)")
+                            .font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
+                        Text("/ \(project.counter.targetRows)")
+                            .font(.subheadline.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                    if project.counter.stitchCount > 0 {
+                        Text("\(project.counter.stitchCount) active sts")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                Spacer()
+                HStack(spacing: 12) {
+                    Button {
+                        store.incrementRow(for: project.id, by: -1)
+                    } label: {
+                        Image(systemName: "minus.circle.fill")
+                            .font(.system(size: 36))
+                            .foregroundStyle(.secondary)
+                    }
+                    .accessibilityLabel("Decrease Row")
+                    .disabled(project.counter.currentRow <= 0)
+
+                    Button {
+                        let alerts = store.incrementRow(for: project.id, by: 1)
+                        if let wrap = alerts.first(where: \.isWrapAlert) {
+                            showToast("\(wrap.title): \(wrap.message)")
+                        }
+                    } label: {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.system(size: 44))
+                            .foregroundStyle(KnitTheme.accent)
+                    }
+                    .accessibilityLabel("Increase Row")
+                }
+            }
+            .padding(12)
+            .background(KnitTheme.pageBackground, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .sensoryFeedback(.impact(flexibility: .soft), trigger: project.counter.currentRow)
+
+            // Linked Secondary Counters
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text("LINKED COUNTERS")
+                        .font(.caption2.weight(.bold))
+                        .tracking(0.8)
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Button("Reset") {
-                        store.resetCounters(for: project.id)
+                    Button {
+                        newLinkedName = ""
+                        newLinkedCycle = 8
+                        newLinkedStartRow = max(1, project.counter.currentRow)
+                        newLinkedAutoWrap = true
+                        newLinkedToMain = true
+                        newLinkedAlert = ""
+                        showingAddLinkedCounter = true
+                    } label: {
+                        Label("Add Counter", systemImage: "plus")
+                            .font(.caption.weight(.semibold))
                     }
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(KnitTheme.accent)
+                }
+
+                if project.counter.linkedCounters.isEmpty {
+                    Text("Add a linked counter to track repeats, cable twists, or decreases alongside the main row.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(project.counter.linkedCounters) { lc in
+                        HStack(spacing: 10) {
+                            Circle()
+                                .fill(Color(hex: lc.tintHex))
+                                .frame(width: 10, height: 10)
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                HStack(spacing: 6) {
+                                    Text(lc.name)
+                                        .font(.subheadline.weight(.semibold))
+                                    Button {
+                                        store.toggleLinkedCounterLink(projectID: project.id, counterID: lc.id)
+                                    } label: {
+                                        Text(lc.linkedToMainRow ? "Linked" : "Manual")
+                                            .font(.caption2.weight(.bold))
+                                            .padding(.horizontal, 6)
+                                            .padding(.vertical, 2)
+                                            .background((lc.linkedToMainRow ? KnitTheme.sage : KnitTheme.slate).opacity(0.15), in: Capsule())
+                                            .foregroundStyle(lc.linkedToMainRow ? KnitTheme.sage : KnitTheme.slate)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                                Text(linkedCounterSubtitle(lc))
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
+
+                            Spacer()
+
+                            HStack(spacing: 8) {
+                                Button {
+                                    store.incrementLinkedCounter(projectID: project.id, counterID: lc.id, by: -1)
+                                } label: {
+                                    Image(systemName: "minus.circle")
+                                        .font(.title3)
+                                        .foregroundStyle(.secondary)
+                                }
+                                .buttonStyle(.plain)
+
+                                Text(lc.cycleLength > 0 ? "\(lc.currentValue)/\(lc.cycleLength)" : "\(lc.currentValue)")
+                                    .font(.subheadline.weight(.bold).monospacedDigit())
+                                    .frame(minWidth: 38)
+
+                                Button {
+                                    store.incrementLinkedCounter(projectID: project.id, counterID: lc.id, by: 1)
+                                } label: {
+                                    Image(systemName: "plus.circle.fill")
+                                        .font(.title3)
+                                        .foregroundStyle(Color(hex: lc.tintHex))
+                                }
+                                .buttonStyle(.plain)
+
+                                Button(role: .destructive) {
+                                    store.deleteLinkedCounter(projectID: project.id, counterID: lc.id)
+                                } label: {
+                                    Image(systemName: "trash")
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary.opacity(0.6))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        .padding(10)
+                        .background(KnitTheme.pageBackground, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                }
+            }
+
+            Divider()
+
+            // Row Reminders List
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text("ROW REMINDERS")
+                        .font(.caption2.weight(.bold))
+                        .tracking(0.8)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button {
+                        newRemTitle = ""
+                        newRemMessage = ""
+                        newRemMode = 0
+                        newRemRow = max(1, project.counter.currentRow + 2)
+                        newRemInterval = 6
+                        newRemStartRow = max(1, project.counter.currentRow)
+                        showingAddReminder = true
+                    } label: {
+                        Label("Add Reminder", systemImage: "bell.badge.plus")
+                            .font(.caption.weight(.semibold))
+                    }
+                }
+
+                if project.counter.rowReminders.isEmpty {
+                    Text("No row reminders yet — schedule alerts for shaping, twists, or color changes.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(project.counter.rowReminders) { rem in
+                        let isActiveNow = activeReminders.contains { $0.title == rem.title && $0.message == rem.message }
+                        HStack(alignment: .top, spacing: 8) {
+                            Image(systemName: isActiveNow ? "bell.badge.fill" : "bell")
+                                .font(.caption)
+                                .foregroundStyle(isActiveNow ? KnitTheme.ochre : .secondary)
+                                .padding(.top, 2)
+                            VStack(alignment: .leading, spacing: 2) {
+                                HStack(spacing: 6) {
+                                    Text(rem.title)
+                                        .font(.caption.weight(.semibold))
+                                    Text(rem.ruleSummary)
+                                        .font(.caption2.weight(.semibold))
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 1)
+                                        .background((isActiveNow ? KnitTheme.ochre : KnitTheme.slate).opacity(0.14), in: Capsule())
+                                        .foregroundStyle(isActiveNow ? KnitTheme.ochre : KnitTheme.slate)
+                                }
+                                Text(rem.message)
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Button(role: .destructive) {
+                                store.deleteRowReminder(projectID: project.id, reminderID: rem.id)
+                            } label: {
+                                Image(systemName: "xmark")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary.opacity(0.6))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .padding(8)
+                        .background(
+                            (isActiveNow ? KnitTheme.ochre.opacity(0.10) : KnitTheme.pageBackground),
+                            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        )
+                    }
                 }
             }
         }
         .knitCard()
+    }
+
+    private func linkedCounterSubtitle(_ lc: LinkedCounter) -> String {
+        var parts: [String] = []
+        if lc.startRow > 1 { parts.append("from row \(lc.startRow)") }
+        if lc.cycleLength > 0 { parts.append("\(lc.completedCycles) done") }
+        if let alert = lc.alertOnWrap, !alert.isEmpty { parts.append("alert on wrap") }
+        return parts.isEmpty ? "free count" : parts.joined(separator: " • ")
     }
 
     private func stepsCard(_ project: KnittingProject) -> some View {
@@ -418,8 +613,8 @@ struct ProjectDetailView: View {
 
                     Spacer()
 
-                    if material.category == .yarn, let productID = material.catalogProductID {
-                        let owned = store.stashSkeinsAvailable(for: productID)
+                    if material.category == .yarn {
+                        let owned = store.stashSkeinsAvailable(for: material)
                         let enough = owned >= Double(material.quantityNeeded)
                         Text(enough ? "In Stash" : String(format: "%.1f/%d", owned, material.quantityNeeded))
                             .font(.caption2.weight(.bold))
@@ -512,6 +707,90 @@ struct ProjectDetailView: View {
         .presentationDetents([.medium])
     }
 
+    private func addLinkedCounterSheet(_ project: KnittingProject) -> some View {
+        NavigationStack {
+            Form {
+                Section("Counter Setup") {
+                    TextField("Name (e.g., Sleeve Decrease)", text: $newLinkedName)
+                    Stepper("Cycle Length: \(newLinkedCycle == 0 ? "Free" : "\(newLinkedCycle) rows")", value: $newLinkedCycle, in: 0...100)
+                    Stepper("Start at Main Row: \(newLinkedStartRow)", value: $newLinkedStartRow, in: 1...max(1, project.counter.targetRows))
+                    Toggle("Auto-Wrap Repeat", isOn: $newLinkedAutoWrap)
+                    Toggle("Link to Main Row Counter", isOn: $newLinkedToMain)
+                    TextField("Alert message on wrap (optional)", text: $newLinkedAlert)
+                }
+            }
+            .navigationTitle("New Linked Counter")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { showingAddLinkedCounter = false }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Add") {
+                        let counter = LinkedCounter(
+                            name: newLinkedName.trimmingCharacters(in: .whitespaces),
+                            cycleLength: newLinkedCycle,
+                            autoWrap: newLinkedAutoWrap,
+                            linkedToMainRow: newLinkedToMain,
+                            startRow: newLinkedStartRow,
+                            alertOnWrap: newLinkedAlert.trimmingCharacters(in: .whitespaces).isEmpty ? nil : newLinkedAlert.trimmingCharacters(in: .whitespaces),
+                            tintHex: "5E7A66"
+                        )
+                        store.addLinkedCounter(for: project.id, counter: counter)
+                        showingAddLinkedCounter = false
+                    }
+                    .disabled(newLinkedName.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+        }
+        .presentationDetents([.medium])
+    }
+
+    private func addReminderSheet(_ project: KnittingProject) -> some View {
+        NavigationStack {
+            Form {
+                Section("Reminder Details") {
+                    TextField("Title (e.g., Twist Cable)", text: $newRemTitle)
+                    TextField("Message", text: $newRemMessage)
+                    Picker("Trigger Type", selection: $newRemMode) {
+                        Text("Specific Row").tag(0)
+                        Text("Every N Rows").tag(1)
+                    }
+                    .pickerStyle(.segmented)
+                    if newRemMode == 0 {
+                        Stepper("On Row: \(newRemRow)", value: $newRemRow, in: 1...2000)
+                    } else {
+                        Stepper("Every \(newRemInterval) rows", value: $newRemInterval, in: 2...100)
+                        Stepper("Starting Row: \(newRemStartRow)", value: $newRemStartRow, in: 1...2000)
+                    }
+                }
+            }
+            .navigationTitle("New Row Reminder")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { showingAddReminder = false }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Add") {
+                        let rem = RowReminder(
+                            title: newRemTitle.trimmingCharacters(in: .whitespaces),
+                            message: newRemMessage.trimmingCharacters(in: .whitespaces),
+                            triggerRow: newRemMode == 0 ? newRemRow : nil,
+                            everyNRows: newRemMode == 1 ? newRemInterval : nil,
+                            startRow: newRemMode == 1 ? newRemStartRow : 1
+                        )
+                        store.addRowReminder(for: project.id, reminder: rem)
+                        showingAddReminder = false
+                    }
+                    .disabled(newRemTitle.trimmingCharacters(in: .whitespaces).isEmpty ||
+                              newRemMessage.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+        }
+        .presentationDetents([.medium])
+    }
+
     private func counterSettingsSheet(_ project: KnittingProject) -> some View {
         NavigationStack {
             Form {
@@ -526,7 +805,7 @@ struct ProjectDetailView: View {
                         store.resetCounters(for: project.id)
                         showingCounterSettings = false
                     } label: {
-                        Label("Reset Row & Repeat Counters to 0", systemImage: "arrow.counterclockwise")
+                        Label("Reset Row & Linked Counters to 0", systemImage: "arrow.counterclockwise")
                     }
                 }
             }
@@ -556,7 +835,7 @@ struct ProjectDetailView: View {
     private func showToast(_ message: String) {
         toastMessage = message
         Task {
-            try? await Task.sleep(for: .seconds(2.4))
+            try? await Task.sleep(for: .seconds(2.6))
             await MainActor.run {
                 if toastMessage == message {
                     toastMessage = nil

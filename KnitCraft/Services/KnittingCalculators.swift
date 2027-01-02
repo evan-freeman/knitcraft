@@ -134,7 +134,7 @@ struct YarnSubstitutionResult: Hashable, Sendable {
     let weightMismatchWarning: String?
 }
 
-struct NeedleSizeEntry: Identifiable, Hashable, Sendable {
+struct NeedleSizeEntry: Identifiable, Codable, Hashable, Sendable {
     let id: String
     let us: String
     let mm: Double

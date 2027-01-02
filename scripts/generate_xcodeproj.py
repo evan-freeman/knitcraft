@@ -104,6 +104,18 @@ def generate() -> None:
     app_group_id, app_tree = build_group_tree(APP_DIR, app_swift, include_assets=True)
     test_group_id, test_tree = build_group_tree(TEST_DIR, test_swift, include_assets=False)
 
+    # Shared JSON resources
+    shared_group_id = make_id("group::shared")
+    seed_json_ref_id = make_id("fileref::shared/seed-data.json")
+    fixtures_json_ref_id = make_id("fileref::shared/contract-fixtures.json")
+    seed_json_bf_id = make_id("buildfile::app::shared/seed-data.json")
+    fixtures_json_bf_id = make_id("buildfile::test::shared/contract-fixtures.json")
+
+    if not (ROOT / "shared" / "seed-data.json").is_file():
+        raise RuntimeError("Missing shared/seed-data.json")
+    if not (ROOT / "shared" / "contract-fixtures.json").is_file():
+        raise RuntimeError("Missing shared/contract-fixtures.json")
+
     # Core object IDs
     project_id = make_id("project::root")
     main_group_id = make_id("group::main")
@@ -143,6 +155,7 @@ def generate() -> None:
     app_source_bf_ids: List[Tuple[str, str]] = []
     app_resource_bf_ids: List[Tuple[str, str]] = []
     test_source_bf_ids: List[Tuple[str, str]] = []
+    test_resource_bf_ids: List[Tuple[str, str]] = []
 
     for rel_path, info in sorted(app_tree["file_refs"].items()):
         bf_id = make_id(f"buildfile::app::{rel_path}")
@@ -158,6 +171,13 @@ def generate() -> None:
         else:
             app_source_bf_ids.append((bf_id, info["name"]))
 
+    build_files.append({
+        "id": seed_json_bf_id,
+        "file_ref": seed_json_ref_id,
+        "comment": "seed-data.json in Resources",
+    })
+    app_resource_bf_ids.append((seed_json_bf_id, "seed-data.json"))
+
     for rel_path, info in sorted(test_tree["file_refs"].items()):
         bf_id = make_id(f"buildfile::test::{rel_path}")
         build_files.append({
@@ -166,6 +186,13 @@ def generate() -> None:
             "comment": f"{info['name']} in Sources",
         })
         test_source_bf_ids.append((bf_id, info["name"]))
+
+    build_files.append({
+        "id": fixtures_json_bf_id,
+        "file_ref": fixtures_json_ref_id,
+        "comment": "contract-fixtures.json in Resources",
+    })
+    test_resource_bf_ids.append((fixtures_json_bf_id, "contract-fixtures.json"))
 
     lines: List[str] = [
         "// !$*UTF8*$!",
@@ -200,6 +227,8 @@ def generate() -> None:
         "/* Begin PBXFileReference section */",
         f"\t\t{app_product_ref_id} /* {PROJECT_NAME}.app */ = {{isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = {PROJECT_NAME}.app; sourceTree = BUILT_PRODUCTS_DIR; }};",
         f"\t\t{test_product_ref_id} /* {TEST_TARGET_NAME}.xctest */ = {{isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = {TEST_TARGET_NAME}.xctest; sourceTree = BUILT_PRODUCTS_DIR; }};",
+        f"\t\t{seed_json_ref_id} /* seed-data.json */ = {{isa = PBXFileReference; lastKnownFileType = text.json; path = \"seed-data.json\"; sourceTree = \"<group>\"; }};",
+        f"\t\t{fixtures_json_ref_id} /* contract-fixtures.json */ = {{isa = PBXFileReference; lastKnownFileType = text.json; path = \"contract-fixtures.json\"; sourceTree = \"<group>\"; }};",
     ])
 
     all_file_refs = {**app_tree["file_refs"], **test_tree["file_refs"]}
@@ -233,8 +262,18 @@ def generate() -> None:
         "\t\t\tchildren = (",
         f"\t\t\t\t{app_group_id} /* {PROJECT_NAME} */,",
         f"\t\t\t\t{test_group_id} /* {TEST_TARGET_NAME} */,",
+        f"\t\t\t\t{shared_group_id} /* shared */,",
         f"\t\t\t\t{products_group_id} /* Products */,",
         "\t\t\t);",
+        "\t\t\tsourceTree = \"<group>\";",
+        "\t\t};",
+        f"\t\t{shared_group_id} /* shared */ = {{",
+        "\t\t\tisa = PBXGroup;",
+        "\t\t\tchildren = (",
+        f"\t\t\t\t{seed_json_ref_id} /* seed-data.json */,",
+        f"\t\t\t\t{fixtures_json_ref_id} /* contract-fixtures.json */,",
+        "\t\t\t);",
+        "\t\t\tpath = shared;",
         "\t\t\tsourceTree = \"<group>\";",
         "\t\t};",
         f"\t\t{products_group_id} /* Products */ = {{",
@@ -306,20 +345,20 @@ def generate() -> None:
         "\t\t\tisa = PBXProject;",
         "\t\t\tattributes = {",
         "\t\t\t\tBuildIndependentTargetsInParallel = 1;",
-        "\t\t\t\tLastSwiftUpdateCheck = 1600;",
-        "\t\t\t\tLastUpgradeCheck = 1600;",
+        "\t\t\t\tLastSwiftUpdateCheck = 2600;",
+        "\t\t\t\tLastUpgradeCheck = 2600;",
         "\t\t\t\tTargetAttributes = {",
         f"\t\t\t\t\t{app_target_id} = {{",
-        "\t\t\t\t\t\tCreatedOnToolsVersion = 16.0;",
+        "\t\t\t\t\t\tCreatedOnToolsVersion = 26.0;",
         "\t\t\t\t\t};",
         f"\t\t\t\t\t{test_target_id} = {{",
-        "\t\t\t\t\t\tCreatedOnToolsVersion = 16.0;",
+        "\t\t\t\t\t\tCreatedOnToolsVersion = 26.0;",
         f"\t\t\t\t\t\tTestTargetID = {app_target_id};",
         "\t\t\t\t\t};",
         "\t\t\t\t};",
         "\t\t\t};",
         f"\t\t\tbuildConfigurationList = {proj_cfg_list_id} /* Build configuration list for PBXProject \"{PROJECT_NAME}\" */;",
-        "\t\t\tcompatibilityVersion = \"Xcode 14.0\";",
+        "\t\t\tcompatibilityVersion = \"Xcode 16.0\";",
         "\t\t\tdevelopmentRegion = en;",
         "\t\t\thasScannedForEncodings = 0;",
         "\t\t\tknownRegions = (",
@@ -353,6 +392,10 @@ def generate() -> None:
         "\t\t\tisa = PBXResourcesBuildPhase;",
         "\t\t\tbuildActionMask = 2147483647;",
         "\t\t\tfiles = (",
+    ])
+    for bfid, name in test_resource_bf_ids:
+        lines.append(f"\t\t\t\t{bfid} /* {name} in Resources */,")
+    lines.extend([
         "\t\t\t);",
         "\t\t\trunOnlyForDeploymentPostprocessing = 0;",
         "\t\t};",
@@ -406,13 +449,15 @@ def generate() -> None:
         "\t\t\t\tENABLE_USER_SCRIPT_SANDBOXING = YES;",
         "\t\t\t\tGCC_DYNAMIC_NO_PIC = NO;",
         "\t\t\t\tGCC_OPTIMIZATION_LEVEL = 0;",
-        "\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = 17.0;",
+        "\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = 18.0;",
         "\t\t\t\tMTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;",
         "\t\t\t\tONLY_ACTIVE_ARCH = YES;",
         "\t\t\t\tSDKROOT = iphoneos;",
         "\t\t\t\tSWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;",
+        "\t\t\t\tSWIFT_APPROACHABLE_CONCURRENCY = YES;",
+        "\t\t\t\tSWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;",
         "\t\t\t\tSWIFT_OPTIMIZATION_LEVEL = \"-Onone\";",
-        "\t\t\t\tSWIFT_VERSION = 5.0;",
+        "\t\t\t\tSWIFT_VERSION = 6.0;",
         "\t\t\t};",
         "\t\t\tname = Debug;",
         "\t\t};",
@@ -428,10 +473,12 @@ def generate() -> None:
         "\t\t\t\tENABLE_NS_ASSERTIONS = NO;",
         "\t\t\t\tENABLE_STRICT_OBJC_MSGSEND = YES;",
         "\t\t\t\tENABLE_USER_SCRIPT_SANDBOXING = YES;",
-        "\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = 17.0;",
+        "\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = 18.0;",
         "\t\t\t\tSDKROOT = iphoneos;",
+        "\t\t\t\tSWIFT_APPROACHABLE_CONCURRENCY = YES;",
         "\t\t\t\tSWIFT_COMPILATION_MODE = wholemodule;",
-        "\t\t\t\tSWIFT_VERSION = 5.0;",
+        "\t\t\t\tSWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;",
+        "\t\t\t\tSWIFT_VERSION = 6.0;",
         "\t\t\t\tVALIDATE_PRODUCT = YES;",
         "\t\t\t};",
         "\t\t\tname = Release;",
@@ -446,23 +493,25 @@ def generate() -> None:
             "\t\t\t\tASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;",
             "\t\t\t\tASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;",
             "\t\t\t\tCODE_SIGN_STYLE = Automatic;",
-            "\t\t\t\tCURRENT_PROJECT_VERSION = 1;",
+            "\t\t\t\tCURRENT_PROJECT_VERSION = 2;",
             "\t\t\t\tGENERATE_INFOPLIST_FILE = YES;",
             "\t\t\t\tINFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;",
             "\t\t\t\tINFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;",
             "\t\t\t\tINFOPLIST_KEY_UILaunchScreen_Generation = YES;",
             "\t\t\t\tINFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = \"UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight\";",
             "\t\t\t\tINFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = \"UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight\";",
-            "\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = 17.0;",
+            "\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = 18.0;",
             "\t\t\t\tLD_RUNPATH_SEARCH_PATHS = (",
             "\t\t\t\t\t\"$(inherited)\",",
             "\t\t\t\t\t\"@executable_path/Frameworks\",",
             "\t\t\t\t);",
-            "\t\t\t\tMARKETING_VERSION = 1.0;",
+            "\t\t\t\tMARKETING_VERSION = 2.0;",
             "\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.evanfreeman.KnitCraft;",
             "\t\t\t\tPRODUCT_NAME = \"$(TARGET_NAME)\";",
+            "\t\t\t\tSWIFT_APPROACHABLE_CONCURRENCY = YES;",
+            "\t\t\t\tSWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;",
             "\t\t\t\tSWIFT_EMIT_LOC_STRINGS = YES;",
-            "\t\t\t\tSWIFT_VERSION = 5.0;",
+            "\t\t\t\tSWIFT_VERSION = 6.0;",
             "\t\t\t\tTARGETED_DEVICE_FAMILY = \"1,2\";",
             "\t\t\t};",
             f"\t\t\tname = {cfg_name};",
@@ -476,13 +525,15 @@ def generate() -> None:
             "\t\t\tbuildSettings = {",
             "\t\t\t\tBUNDLE_LOADER = \"$(TEST_HOST)\";",
             "\t\t\t\tCODE_SIGN_STYLE = Automatic;",
-            "\t\t\t\tCURRENT_PROJECT_VERSION = 1;",
+            "\t\t\t\tCURRENT_PROJECT_VERSION = 2;",
             "\t\t\t\tGENERATE_INFOPLIST_FILE = YES;",
-            "\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = 17.0;",
-            "\t\t\t\tMARKETING_VERSION = 1.0;",
+            "\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = 18.0;",
+            "\t\t\t\tMARKETING_VERSION = 2.0;",
             "\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.evanfreeman.KnitCraftTests;",
             "\t\t\t\tPRODUCT_NAME = \"$(TARGET_NAME)\";",
-            "\t\t\t\tSWIFT_VERSION = 5.0;",
+            "\t\t\t\tSWIFT_APPROACHABLE_CONCURRENCY = YES;",
+            "\t\t\t\tSWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;",
+            "\t\t\t\tSWIFT_VERSION = 6.0;",
             "\t\t\t\tTARGETED_DEVICE_FAMILY = \"1,2\";",
             "\t\t\t\tTEST_HOST = \"$(BUILT_PRODUCTS_DIR)/KnitCraft.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/KnitCraft\";",
             "\t\t\t};",
@@ -534,7 +585,7 @@ def generate() -> None:
     SCHEME_PATH.parent.mkdir(parents=True, exist_ok=True)
     scheme_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Scheme
-   LastUpgradeVersion = "1600"
+   LastUpgradeVersion = "2600"
    version = "1.7">
    <BuildAction
       parallelizeBuildables = "YES"
@@ -714,10 +765,20 @@ def verify() -> None:
         if fpath.name not in pbx:
             raise AssertionError(f"Filename missing from pbxproj: {fpath.name}")
 
-    # Verify Assets.xcassets in PBXResourcesBuildPhase
+    # Verify Assets.xcassets and shared JSON files in PBXResourcesBuildPhase
     asset_bf_id = make_id(f"buildfile::app::{PROJECT_NAME}/Assets.xcassets")
     if asset_bf_id not in defined_set or "Assets.xcassets in Resources" not in pbx:
         raise AssertionError("Assets.xcassets is not registered in PBXResourcesBuildPhase")
+    seed_bf_id = make_id("buildfile::app::shared/seed-data.json")
+    if seed_bf_id not in defined_set or "seed-data.json in Resources" not in pbx:
+        raise AssertionError("shared/seed-data.json is not registered in app PBXResourcesBuildPhase")
+    fixtures_bf_id = make_id("buildfile::test::shared/contract-fixtures.json")
+    if fixtures_bf_id not in defined_set or "contract-fixtures.json in Resources" not in pbx:
+        raise AssertionError("shared/contract-fixtures.json is not registered in test PBXResourcesBuildPhase")
+    if "SWIFT_VERSION = 6.0;" not in pbx:
+        raise AssertionError("Expected SWIFT_VERSION = 6.0; in project.pbxproj")
+    if "IPHONEOS_DEPLOYMENT_TARGET = 18.0;" not in pbx:
+        raise AssertionError("Expected IPHONEOS_DEPLOYMENT_TARGET = 18.0; in project.pbxproj")
 
     # Verify scheme XML and target BlueprintIdentifiers
     tree = ET.parse(SCHEME_PATH)

@@ -1,8 +1,54 @@
 import Foundation
+import Synchronization
 
 protocol StorePersistence: Sendable {
     func load() throws -> AppSnapshot?
     func save(_ snapshot: AppSnapshot) throws
+}
+
+enum SnapshotCodec {
+    static func encode(_ snapshot: AppSnapshot) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        return try encoder.encode(snapshot)
+    }
+
+    static func encodeString(_ snapshot: AppSnapshot) throws -> String {
+        let data = try encode(snapshot)
+        guard let text = String(data: data, encoding: .utf8) else {
+            throw CocoaError(.fileWriteInapplicableStringEncoding)
+        }
+        return text
+    }
+
+    static func decode(from data: Data) throws -> AppSnapshot {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let snapshot = try decoder.decode(AppSnapshot.self, from: data)
+        guard snapshot.schemaVersion == AppSnapshot.currentSchemaVersion else {
+            throw PersistenceError.unsupportedSchemaVersion(snapshot.schemaVersion)
+        }
+        return snapshot
+    }
+
+    static func decode(from string: String) throws -> AppSnapshot {
+        guard let data = string.data(using: .utf8) else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        return try decode(from: data)
+    }
+}
+
+enum PersistenceError: LocalizedError, Sendable {
+    case unsupportedSchemaVersion(Int)
+
+    var errorDescription: String? {
+        switch self {
+        case .unsupportedSchemaVersion(let version):
+            return "Backup uses schema version \(version); expected version \(AppSnapshot.currentSchemaVersion)."
+        }
+    }
 }
 
 final class JSONFilePersistence: StorePersistence, Sendable {
@@ -16,7 +62,7 @@ final class JSONFilePersistence: StorePersistence, Sendable {
                 ?? FileManager.default.temporaryDirectory
             self.fileURL = support
                 .appendingPathComponent("KnitCraft", isDirectory: true)
-                .appendingPathComponent("knitcraft_store.json")
+                .appendingPathComponent("knitcraft_store_v2.json")
         }
     }
 
@@ -25,9 +71,7 @@ final class JSONFilePersistence: StorePersistence, Sendable {
             return nil
         }
         let data = try Data(contentsOf: fileURL)
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        return try decoder.decode(AppSnapshot.self, from: data)
+        return try SnapshotCodec.decode(from: data)
     }
 
     func save(_ snapshot: AppSnapshot) throws {
@@ -35,31 +79,23 @@ final class JSONFilePersistence: StorePersistence, Sendable {
         if !FileManager.default.fileExists(atPath: directory.path) {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         }
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        let data = try encoder.encode(snapshot)
+        let data = try SnapshotCodec.encode(snapshot)
         try data.write(to: fileURL, options: [.atomic])
     }
 }
 
-final class InMemoryPersistence: StorePersistence, @unchecked Sendable {
-    private let lock = NSLock()
-    private var snapshot: AppSnapshot?
+final class InMemoryPersistence: StorePersistence, Sendable {
+    private let storage: Mutex<AppSnapshot?>
 
     init(initialSnapshot: AppSnapshot? = nil) {
-        self.snapshot = initialSnapshot
+        self.storage = Mutex(initialSnapshot)
     }
 
     func load() throws -> AppSnapshot? {
-        lock.lock()
-        defer { lock.unlock() }
-        return snapshot
+        storage.withLock { $0 }
     }
 
     func save(_ snapshot: AppSnapshot) throws {
-        lock.lock()
-        defer { lock.unlock() }
-        self.snapshot = snapshot
+        storage.withLock { $0 = snapshot }
     }
 }

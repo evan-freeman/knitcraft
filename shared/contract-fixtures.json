@@ -1,0 +1,198 @@
+{
+  "gaugeCases": [
+    {
+      "name": "multipleRoundingInches",
+      "input": { "stitchesPerSwatch": 18, "rowsPerSwatch": 24, "swatchSize": 4, "targetWidth": 20.5, "targetLength": 10, "stitchMultiple": 4 },
+      "expected": { "stitchesPerUnit": 4.5, "rowsPerUnit": 6.0, "exactStitches": 92.25, "recommendedCastOn": 92, "recommendedRows": 60 }
+    },
+    {
+      "name": "zeroSwatchSafety",
+      "input": { "stitchesPerSwatch": 18, "rowsPerSwatch": 24, "swatchSize": 0, "targetWidth": 20, "targetLength": 10, "stitchMultiple": 2 },
+      "expected": { "stitchesPerUnit": 0, "rowsPerUnit": 0, "exactStitches": 0, "recommendedCastOn": 0, "recommendedRows": 0 }
+    },
+    {
+      "name": "negativeStitchSafety",
+      "input": { "stitchesPerSwatch": -5, "rowsPerSwatch": 20, "swatchSize": 4, "targetWidth": 10, "targetLength": 10, "stitchMultiple": 1 },
+      "expected": { "stitchesPerUnit": 0, "rowsPerUnit": 0, "exactStitches": 0, "recommendedCastOn": 0, "recommendedRows": 0 }
+    },
+    {
+      "name": "centimeterSwatch",
+      "input": { "stitchesPerSwatch": 22, "rowsPerSwatch": 28, "swatchSize": 10, "targetWidth": 50, "targetLength": 60, "stitchMultiple": 2 },
+      "expected": { "stitchesPerUnit": 2.2, "rowsPerUnit": 2.8, "exactStitches": 110.0, "recommendedCastOn": 110, "recommendedRows": 168 }
+    },
+    {
+      "name": "smallWidthMinimumMultiple",
+      "input": { "stitchesPerSwatch": 16, "rowsPerSwatch": 20, "swatchSize": 4, "targetWidth": 0.4, "targetLength": 1, "stitchMultiple": 4 },
+      "expected": { "stitchesPerUnit": 4.0, "rowsPerUnit": 5.0, "exactStitches": 1.6, "recommendedCastOn": 4, "recommendedRows": 5 }
+    }
+  ],
+  "yardageCases": [
+    {
+      "name": "adultSweaterWorstedExact",
+      "input": { "projectType": "adultSweater", "weight": 4, "size": "medium", "yardsPerSkein": 200, "includeTenPercentBuffer": false },
+      "expected": { "estimatedYards": 1250, "estimatedMeters": 1143, "skeinsNeeded": 7, "includesBuffer": false }
+    },
+    {
+      "name": "adultSweaterWorstedBuffered",
+      "input": { "projectType": "adultSweater", "weight": 4, "size": "medium", "yardsPerSkein": 200, "includeTenPercentBuffer": true },
+      "expected": { "estimatedYards": 1375, "estimatedMeters": 1257, "skeinsNeeded": 7, "includesBuffer": true }
+    },
+    {
+      "name": "beanieBulkyLargeExact",
+      "input": { "projectType": "beanie", "weight": 5, "size": "large", "yardsPerSkein": 130, "includeTenPercentBuffer": false },
+      "expected": { "estimatedYards": 166, "estimatedMeters": 152, "skeinsNeeded": 2, "includesBuffer": false }
+    },
+    {
+      "name": "scarfFingeringSmallBuffered",
+      "input": { "projectType": "scarf", "weight": 1, "size": "small", "yardsPerSkein": 400, "includeTenPercentBuffer": true },
+      "expected": { "estimatedYards": 580, "estimatedMeters": 530, "skeinsNeeded": 2, "includesBuffer": true }
+    }
+  ],
+  "substitutionCases": [
+    {
+      "name": "matchedWeight",
+      "input": { "originalSkeins": 4, "originalYardsPerSkein": 200, "substituteYardsPerSkein": 250, "originalWeight": 4, "substituteWeight": 4 },
+      "expected": { "totalYardsNeeded": 800, "substituteSkeinsNeeded": 4, "leftoverYards": 200, "hasWarning": false, "warningContains": null }
+    },
+    {
+      "name": "oneCategoryMismatch",
+      "input": { "originalSkeins": 2, "originalYardsPerSkein": 218, "substituteYardsPerSkein": 190, "originalWeight": 4, "substituteWeight": 3 },
+      "expected": { "totalYardsNeeded": 436, "substituteSkeinsNeeded": 3, "leftoverYards": 134, "hasWarning": true, "warningContains": "Weight differs by 1 category" }
+    },
+    {
+      "name": "largeMismatch",
+      "input": { "originalSkeins": 2, "originalYardsPerSkein": 200, "substituteYardsPerSkein": 100, "originalWeight": 1, "substituteWeight": 5 },
+      "expected": { "totalYardsNeeded": 400, "substituteSkeinsNeeded": 4, "leftoverYards": 0, "hasWarning": true, "warningContains": "Large weight mismatch" }
+    },
+    {
+      "name": "zeroSafety",
+      "input": { "originalSkeins": 0, "originalYardsPerSkein": 200, "substituteYardsPerSkein": 200, "originalWeight": 4, "substituteWeight": 4 },
+      "expected": { "totalYardsNeeded": 0, "substituteSkeinsNeeded": 0, "leftoverYards": 0, "hasWarning": false, "warningContains": null }
+    }
+  ],
+  "needleCases": [
+    { "name": "exactUS8", "mm": 5.0, "expectedUS": "US 8", "expectedUK": "UK 6" },
+    { "name": "nearUS1", "mm": 2.3, "expectedUS": "US 1", "expectedUK": "UK 13" },
+    { "name": "largestUS19", "mm": 20.0, "expectedUS": "US 19", "expectedUK": "—" }
+  ],
+  "counterAdvanceCases": [
+    {
+      "name": "startRowGatingAndWrapAlert",
+      "initial": {
+        "currentRow": 16,
+        "targetRows": 68,
+        "repeatCount": 0,
+        "repeatCycleLength": 4,
+        "autoWrapRepeat": true,
+        "stitchCount": 96,
+        "linkedCounters": [
+          { "id": "00000000-0000-4000-8000-000000000001", "name": "Motif", "currentValue": 0, "cycleLength": 3, "completedCycles": 0, "autoWrap": true, "linkedToMainRow": true, "startRow": 17, "alertOnWrap": "Motif complete!", "tintHex": "5E7A66" },
+          { "id": "00000000-0000-4000-8000-000000000002", "name": "Manual", "currentValue": 5, "cycleLength": 10, "completedCycles": 0, "autoWrap": true, "linkedToMainRow": false, "startRow": 1, "alertOnWrap": null, "tintHex": "B85D43" }
+        ],
+        "rowReminders": [
+          { "id": "00000000-0000-4000-8000-000000000010", "title": "Join Color B", "message": "Switch in Color B", "triggerRow": 17, "everyNRows": null, "startRow": 1 },
+          { "id": "00000000-0000-4000-8000-000000000011", "title": "Check Tension", "message": "Spread stitches", "triggerRow": null, "everyNRows": 2, "startRow": 18 }
+        ]
+      },
+      "delta": 3,
+      "expected": {
+        "currentRow": 19,
+        "linkedValues": [
+          { "name": "Motif", "currentValue": 0, "completedCycles": 1 },
+          { "name": "Manual", "currentValue": 5, "completedCycles": 0 }
+        ],
+        "wrapAlertsCount": 1,
+        "activeReminderTitlesAtNewRow": []
+      }
+    },
+    {
+      "name": "exactAndRecurringRemindersActive",
+      "initial": {
+        "currentRow": 17,
+        "targetRows": 40,
+        "repeatCount": 0,
+        "repeatCycleLength": 4,
+        "autoWrapRepeat": true,
+        "stitchCount": 32,
+        "linkedCounters": [],
+        "rowReminders": [
+          { "id": "00000000-0000-4000-8000-000000000020", "title": "Halfway", "message": "Measure length", "triggerRow": 18, "everyNRows": null, "startRow": 1 },
+          { "id": "00000000-0000-4000-8000-000000000021", "title": "Decrease", "message": "Dec 2 sts", "triggerRow": null, "everyNRows": 4, "startRow": 10 }
+        ]
+      },
+      "delta": 1,
+      "expected": {
+        "currentRow": 18,
+        "linkedValues": [],
+        "wrapAlertsCount": 0,
+        "activeReminderTitlesAtNewRow": ["Halfway", "Decrease"]
+      }
+    },
+    {
+      "name": "rewindDecrementsCycleAndClampsAtZero",
+      "initial": {
+        "currentRow": 1,
+        "targetRows": 20,
+        "repeatCount": 0,
+        "repeatCycleLength": 4,
+        "autoWrapRepeat": true,
+        "stitchCount": 20,
+        "linkedCounters": [
+          { "id": "00000000-0000-4000-8000-000000000030", "name": "Cable", "currentValue": 0, "cycleLength": 4, "completedCycles": 1, "autoWrap": true, "linkedToMainRow": true, "startRow": 1, "alertOnWrap": "Twist", "tintHex": "B85D43" }
+        ],
+        "rowReminders": []
+      },
+      "delta": -5,
+      "expected": {
+        "currentRow": 0,
+        "linkedValues": [
+          { "name": "Cable", "currentValue": 3, "completedCycles": 0 }
+        ],
+        "wrapAlertsCount": 0,
+        "activeReminderTitlesAtNewRow": []
+      }
+    }
+  ],
+  "chartRowCases": [
+    {
+      "name": "inTheRoundBeforeStartRow",
+      "mode": "inTheRound",
+      "startRow": 17,
+      "rowCount": 12,
+      "projectRow": 16,
+      "expected": { "isActive": false, "activeRowIndex": 0, "activeRowNumber": 1, "repeatNumber": 0, "isRightSide": true, "arrowSymbol": "←" }
+    },
+    {
+      "name": "inTheRoundSecondRow",
+      "mode": "inTheRound",
+      "startRow": 17,
+      "rowCount": 12,
+      "projectRow": 18,
+      "expected": { "isActive": true, "activeRowIndex": 1, "activeRowNumber": 2, "repeatNumber": 1, "isRightSide": true, "arrowSymbol": "←" }
+    },
+    {
+      "name": "inTheRoundWrappedRepeat2",
+      "mode": "inTheRound",
+      "startRow": 17,
+      "rowCount": 12,
+      "projectRow": 29,
+      "expected": { "isActive": true, "activeRowIndex": 0, "activeRowNumber": 1, "repeatNumber": 2, "isRightSide": true, "arrowSymbol": "←" }
+    },
+    {
+      "name": "flatEvenRowWrongSide",
+      "mode": "flat",
+      "startRow": 1,
+      "rowCount": 8,
+      "projectRow": 12,
+      "expected": { "isActive": true, "activeRowIndex": 3, "activeRowNumber": 4, "repeatNumber": 2, "isRightSide": false, "arrowSymbol": "→" }
+    },
+    {
+      "name": "flatOddTwistRowRightSide",
+      "mode": "flat",
+      "startRow": 1,
+      "rowCount": 8,
+      "projectRow": 13,
+      "expected": { "isActive": true, "activeRowIndex": 4, "activeRowNumber": 5, "repeatNumber": 2, "isRightSide": true, "arrowSymbol": "←" }
+    }
+  ]
+}

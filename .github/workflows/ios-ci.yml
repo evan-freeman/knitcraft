@@ -18,9 +18,31 @@ on:
   workflow_dispatch:
 
 jobs:
+  shared-and-web-contracts:
+    name: Shared Data & Web Contract Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify Shared JSON & preview/data.js Sync
+        run: python3 scripts/sync_shared_data.py --verify
+
+      - name: Validate Xcode Project Structure
+        run: python3 scripts/generate_xcodeproj.py --verify
+
+      - name: Run Golden Contract Tests (Node)
+        run: node --test tests/contract.test.mjs
+
   build-and-test:
-    name: Xcode Build & Unit Tests
-    runs-on: macos-15
+    name: Xcode Build & Swift Testing (macos-26)
+    runs-on: macos-26
 
     steps:
       - name: Checkout Repository
@@ -31,8 +53,10 @@ jobs:
           xcodebuild -version
           swift --version
 
-      - name: Validate Xcode Project Structure
-        run: python3 scripts/generate_xcodeproj.py --verify
+      - name: Verify Shared Data & Xcode Project
+        run: |
+          python3 scripts/sync_shared_data.py --verify
+          python3 scripts/generate_xcodeproj.py --verify
 
       - name: Select Available iPhone Simulator
         id: sim
@@ -57,7 +81,7 @@ jobs:
           echo "Selected simulator: $SIM_NAME ($SIM_ID)"
           echo "udid=$SIM_ID" >> "$GITHUB_OUTPUT"
 
-      - name: Build and Run Unit Tests
+      - name: Build and Run Swift Testing Suites
         shell: bash
         run: |
           set -euo pipefail

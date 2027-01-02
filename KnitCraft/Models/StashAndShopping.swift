@@ -2,7 +2,7 @@ import Foundation
 
 struct StashYarnItem: Identifiable, Codable, Hashable, Sendable {
     let id: UUID
-    var catalogProductID: UUID?
+    var yarnPresetID: UUID?
     var name: String
     var brand: String
     var yarnWeight: YarnWeight
@@ -18,7 +18,7 @@ struct StashYarnItem: Identifiable, Codable, Hashable, Sendable {
 
     init(
         id: UUID = UUID(),
-        catalogProductID: UUID? = nil,
+        yarnPresetID: UUID? = nil,
         name: String,
         brand: String,
         yarnWeight: YarnWeight,
@@ -33,7 +33,7 @@ struct StashYarnItem: Identifiable, Codable, Hashable, Sendable {
         notes: String = ""
     ) {
         self.id = id
-        self.catalogProductID = catalogProductID
+        self.yarnPresetID = yarnPresetID
         self.name = name
         self.brand = brand
         self.yarnWeight = yarnWeight
@@ -106,7 +106,6 @@ enum NeedleType: String, CaseIterable, Codable, Identifiable, Sendable {
 
 struct NeedleItem: Identifiable, Codable, Hashable, Sendable {
     let id: UUID
-    var catalogProductID: UUID?
     var type: NeedleType
     var sizeUS: String
     var sizeMM: Double
@@ -118,7 +117,6 @@ struct NeedleItem: Identifiable, Codable, Hashable, Sendable {
 
     init(
         id: UUID = UUID(),
-        catalogProductID: UUID? = nil,
         type: NeedleType,
         sizeUS: String,
         sizeMM: Double,
@@ -129,7 +127,6 @@ struct NeedleItem: Identifiable, Codable, Hashable, Sendable {
         notes: String = ""
     ) {
         self.id = id
-        self.catalogProductID = catalogProductID
         self.type = type
         self.sizeUS = sizeUS
         self.sizeMM = sizeMM
@@ -153,7 +150,7 @@ struct NeedleItem: Identifiable, Codable, Hashable, Sendable {
 
 struct ShoppingItem: Identifiable, Codable, Hashable, Sendable {
     let id: UUID
-    var catalogProductID: UUID?
+    var yarnPresetID: UUID?
     var name: String
     var brand: String
     var category: ProductCategory
@@ -173,7 +170,7 @@ struct ShoppingItem: Identifiable, Codable, Hashable, Sendable {
 
     init(
         id: UUID = UUID(),
-        catalogProductID: UUID? = nil,
+        yarnPresetID: UUID? = nil,
         name: String,
         brand: String = "",
         category: ProductCategory = .yarn,
@@ -192,7 +189,7 @@ struct ShoppingItem: Identifiable, Codable, Hashable, Sendable {
         needleType: NeedleType? = nil
     ) {
         self.id = id
-        self.catalogProductID = catalogProductID
+        self.yarnPresetID = yarnPresetID
         self.name = name
         self.brand = brand
         self.category = category
